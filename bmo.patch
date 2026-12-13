@@ -1,0 +1,377 @@
+diff --git a/application/resources/src/main/res/drawable-night/bmo_card.xml b/application/resources/src/main/res/drawable-night/bmo_card.xml
+new file mode 100644
+index 0000000..75814de
+--- /dev/null
++++ b/application/resources/src/main/res/drawable-night/bmo_card.xml
+@@ -0,0 +1 @@
++<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#1B1E28"/><corners android:radius="14dp"/></shape>
+\ No newline at end of file
+diff --git a/application/resources/src/main/res/drawable/bmo_card.xml b/application/resources/src/main/res/drawable/bmo_card.xml
+new file mode 100644
+index 0000000..e124815
+--- /dev/null
++++ b/application/resources/src/main/res/drawable/bmo_card.xml
+@@ -0,0 +1 @@
++<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#EEF0F5"/><corners android:radius="14dp"/></shape>
+\ No newline at end of file
+diff --git a/application/resources/src/main/res/drawable/bmo_pill.xml b/application/resources/src/main/res/drawable/bmo_pill.xml
+new file mode 100644
+index 0000000..24d8898
+--- /dev/null
++++ b/application/resources/src/main/res/drawable/bmo_pill.xml
+@@ -0,0 +1 @@
++<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#CC101218"/><corners android:radius="20dp"/></shape>
+\ No newline at end of file
+diff --git a/application/resources/src/main/res/drawable/bmo_round.xml b/application/resources/src/main/res/drawable/bmo_round.xml
+new file mode 100644
+index 0000000..228adae
+--- /dev/null
++++ b/application/resources/src/main/res/drawable/bmo_round.xml
+@@ -0,0 +1 @@
++<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#00000000"/><corners android:radius="10dp"/></shape>
+\ No newline at end of file
+diff --git a/application/vlc-android/res/layout/audio_browser_item.xml b/application/vlc-android/res/layout/audio_browser_item.xml
+index 346744d..47f6f1f 100644
+--- a/application/vlc-android/res/layout/audio_browser_item.xml
++++ b/application/vlc-android/res/layout/audio_browser_item.xml
+@@ -61,7 +61,11 @@
+             selected="@{selected}"
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+-            android:background="?attr/video_list_background"
++            android:background="@drawable/bmo_card"
++            android:layout_marginStart="12dp"
++            android:layout_marginEnd="12dp"
++            android:layout_marginTop="4dp"
++            android:layout_marginBottom="4dp"
+             android:clickable="true"
+             android:focusable="true"
+             android:foreground="?attr/selectableItemBackground"
+@@ -95,6 +99,8 @@
+                 android:layout_marginTop="8dp"
+                 android:layout_marginBottom="8dp"
+                 android:importantForAccessibility="no"
++                android:background="@drawable/bmo_round"
++                android:clipToOutline="true"
+                 android:onClick="@{holder::onImageClick}"
+                 android:scaleType="centerCrop"
+                 android:src="@{cover}"
+@@ -218,8 +224,8 @@
+                 android:layout_marginEnd="16dp"
+                 android:ellipsize="end"
+                 android:gravity="center_vertical"
+-                android:maxLines="2"
+-                android:singleLine="false"
++                android:maxLines="1"
++                android:singleLine="true"
+                 vlc:asyncText="@{item.title}"
+                 vlc:layout_constraintBottom_toTopOf="@+id/subtitle"
+                 vlc:layout_constraintEnd_toStartOf="@+id/linearLayout6"
+diff --git a/application/vlc-android/res/layout/cover_media_switcher_item.xml b/application/vlc-android/res/layout/cover_media_switcher_item.xml
+index 348a805..a2f573a 100644
+--- a/application/vlc-android/res/layout/cover_media_switcher_item.xml
++++ b/application/vlc-android/res/layout/cover_media_switcher_item.xml
+@@ -57,6 +57,40 @@
+                     android:scaleType="centerCrop"
+                     app:elevation="8dp"
+                     tools:srcCompat="@tools:sample/avatars" />
++
++            <androidx.core.widget.NestedScrollView
++                    android:id="@+id/lyrics_scroll"
++                    android:layout_width="match_parent"
++                    android:layout_height="match_parent"
++                    android:background="#E6101218"
++                    android:fillViewport="true"
++                    android:visibility="gone">
++
++                <LinearLayout
++                        android:id="@+id/lyrics_container"
++                        android:layout_width="match_parent"
++                        android:layout_height="wrap_content"
++                        android:orientation="vertical"
++                        android:paddingStart="16dp"
++                        android:paddingEnd="16dp" />
++            </androidx.core.widget.NestedScrollView>
++
++            <TextView
++                    android:id="@+id/lyrics_button"
++                    android:layout_width="wrap_content"
++                    android:layout_height="wrap_content"
++                    android:layout_gravity="bottom|end"
++                    android:layout_margin="10dp"
++                    android:background="@drawable/bmo_pill"
++                    android:paddingStart="14dp"
++                    android:paddingTop="6dp"
++                    android:paddingEnd="14dp"
++                    android:paddingBottom="6dp"
++                    android:text="@string/bmo_lyrics"
++                    android:textColor="#FF8A3D"
++                    android:textSize="13sp"
++                    android:visibility="gone" />
++
+         </androidx.cardview.widget.CardView>
+ 
+ 
+diff --git a/application/vlc-android/res/values-ar/bmo_strings.xml b/application/vlc-android/res/values-ar/bmo_strings.xml
+new file mode 100644
+index 0000000..1e76844
+--- /dev/null
++++ b/application/vlc-android/res/values-ar/bmo_strings.xml
+@@ -0,0 +1,5 @@
++<resources>
++    <string name="bmo_lyrics">كلمات</string>
++    <string name="bmo_lyrics_loading">جاري تحميل الكلمات…</string>
++    <string name="bmo_lyrics_none">مفيش كلمات للأغنية دي</string>
++</resources>
+diff --git a/application/vlc-android/res/values/bmo_strings.xml b/application/vlc-android/res/values/bmo_strings.xml
+new file mode 100644
+index 0000000..e0ff402
+--- /dev/null
++++ b/application/vlc-android/res/values/bmo_strings.xml
+@@ -0,0 +1,5 @@
++<resources>
++    <string name="bmo_lyrics">Lyrics</string>
++    <string name="bmo_lyrics_loading">Loading lyrics…</string>
++    <string name="bmo_lyrics_none">No lyrics found for this song</string>
++</resources>
+diff --git a/application/vlc-android/src/org/videolan/vlc/gui/view/BmoLyrics.kt b/application/vlc-android/src/org/videolan/vlc/gui/view/BmoLyrics.kt
+new file mode 100644
+index 0000000..cb67588
+--- /dev/null
++++ b/application/vlc-android/src/org/videolan/vlc/gui/view/BmoLyrics.kt
+@@ -0,0 +1,94 @@
++package org.videolan.vlc.gui.view
++
++import android.content.Context
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.withContext
++import org.json.JSONArray
++import java.io.File
++import java.net.HttpURLConnection
++import java.net.URL
++import java.net.URLEncoder
++import kotlin.math.abs
++
++/** Lyrics from LRCLIB (free, open, has timestamps). Cached on disk after the first download. */
++object BmoLyrics {
++    class Line(val timeMs: Long, val text: String)
++    class Result(val lines: List<Line>, val synced: Boolean)
++
++    private val tag = Regex("""\[(\d+):(\d+)(?:[.:](\d+))?]""")
++    private val junk = Regex("""[(\[][^)\]]*[)\]]|\b(official|lyrics?|lyric video|music video|audio|hd|4k)\b|\b(ft|feat)\b\.?.*""", RegexOption.IGNORE_CASE)
++
++    private fun clean(s: String?): String = (s ?: "").replace(junk, " ").replace(Regex("""\s+"""), " ").trim()
++
++    fun parse(text: String, synced: Boolean): Result? {
++        val out = ArrayList<Line>()
++        for (raw in text.lines()) {
++            if (!synced) {
++                if (raw.isNotBlank()) out.add(Line(0L, raw.trim()))
++                continue
++            }
++            val m = tag.find(raw) ?: continue
++            val min = m.groupValues[1].toLong()
++            val sec = m.groupValues[2].toLong()
++            val frac = m.groupValues[3]
++            val ms = if (frac.isEmpty()) 0L else (frac.padEnd(3, '0').take(3)).toLong()
++            val body = raw.substring(m.range.last + 1).trim()
++            if (body.isNotEmpty()) out.add(Line(min * 60000 + sec * 1000 + ms, body))
++        }
++        return if (out.isEmpty()) null else Result(out, synced)
++    }
++
++    private fun search(query: String): JSONArray? {
++        if (query.isBlank()) return null
++        val conn = URL("https://lrclib.net/api/search?q=" + URLEncoder.encode(query, "UTF-8")).openConnection() as HttpURLConnection
++        return try {
++            conn.connectTimeout = 8000
++            conn.readTimeout = 8000
++            conn.setRequestProperty("User-Agent", "BMO Player (personal use)")
++            if (conn.responseCode != 200) null else JSONArray(conn.inputStream.bufferedReader().readText())
++        } finally {
++            conn.disconnect()
++        }
++    }
++
++    suspend fun load(context: Context, title: String?, artist: String?, durationMs: Long): Result? = withContext(Dispatchers.IO) {
++        try {
++            val t = clean(title)
++            val a = clean(artist).let { if (it.equals("unknown artist", true) || it.equals("<unknown>", true)) "" else it }
++            if (t.isEmpty()) return@withContext null
++            val dir = File(context.filesDir, "bmo_lyrics").apply { mkdirs() }
++            val f = File(dir, "${(a + "|" + t).lowercase().hashCode()}.txt")
++            if (f.exists()) {
++                val body = f.readText()
++                return@withContext parse(body.drop(1), body.startsWith("S"))
++            }
++            var arr: JSONArray? = search("$a $t".trim())
++            if ((arr == null || arr.length() == 0) && a.isNotEmpty()) arr = search(t)
++            if (arr == null || arr.length() == 0) return@withContext null
++            var best: Int = -1
++            var bestDiff = Long.MAX_VALUE
++            var plain = -1
++            for (i in 0 until arr.length()) {
++                val o = arr.getJSONObject(i)
++                val syn = o.optString("syncedLyrics", "")
++                if (syn.isNotBlank() && syn != "null") {
++                    val diff = if (durationMs > 0) abs(o.optDouble("duration", 0.0) * 1000 - durationMs).toLong() else 0L
++                    if (diff < bestDiff) { bestDiff = diff; best = i }
++                } else if (plain < 0 && o.optString("plainLyrics", "").let { it.isNotBlank() && it != "null" }) plain = i
++            }
++            val res: Result?
++            if (best >= 0) {
++                val text = arr.getJSONObject(best).getString("syncedLyrics")
++                f.writeText("S$text")
++                res = parse(text, true)
++            } else if (plain >= 0) {
++                val text = arr.getJSONObject(plain).getString("plainLyrics")
++                f.writeText("P$text")
++                res = parse(text, false)
++            } else res = null
++            res
++        } catch (e: Exception) {
++            null
++        }
++    }
++}
+diff --git a/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt b/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt
+index 0dafe87..144af45 100644
+--- a/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt
++++ b/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt
+@@ -24,7 +24,14 @@ import android.content.Context
+ import android.graphics.Bitmap
+ import android.util.AttributeSet
+ import android.view.LayoutInflater
++import android.graphics.Color
++import android.view.View
+ import android.widget.ImageView
++import android.widget.LinearLayout
++import androidx.core.widget.NestedScrollView
++import kotlinx.coroutines.MainScope
++import kotlinx.coroutines.launch
++import org.videolan.vlc.PlaybackService
+ import android.widget.TextView
+ import androidx.core.content.ContextCompat
+ import org.videolan.tools.KEY_AUDIO_SHOW_CHAPTER_BUTTONS
+@@ -38,6 +45,108 @@ import org.videolan.vlc.util.TextUtils
+ 
+ class CoverMediaSwitcher(context: Context, attrs: AttributeSet) : AudioMediaSwitcher(context, attrs) {
+ 
++    private val scope = MainScope()
++
++    private fun setupLyrics(v: View, coverView: ImageView, title: String?, artist: String?) {
++        val button = v.findViewById<TextView?>(R.id.lyrics_button) ?: return
++        val scroll = v.findViewById<NestedScrollView?>(R.id.lyrics_scroll) ?: return
++        val box = v.findViewById<LinearLayout?>(R.id.lyrics_container) ?: return
++        val service = PlaybackService.instance ?: return
++        if (title.isNullOrEmpty() || title != service.title) return
++        val ctx = context
++        var loaded = false
++        var lines: List<BmoLyrics.Line> = emptyList()
++        var synced = false
++        var shown = -1
++        var views: List<TextView> = emptyList()
++
++        fun message(res: Int) {
++            box.removeAllViews()
++            val t = TextView(ctx)
++            t.setText(res)
++            t.setTextColor(Color.parseColor("#A6ABBB"))
++            t.textSize = 16f
++            t.gravity = android.view.Gravity.CENTER
++            t.setPadding(0, 48, 0, 48)
++            box.addView(t)
++        }
++
++        fun highlight() {
++            if (!synced || views.isEmpty()) return
++            val now = (PlaybackService.instance?.getTime() ?: 0L).toLong()
++            var idx = 0
++            for (i in lines.indices) if (lines[i].timeMs <= now + 150) idx = i else break
++            if (idx == shown) return
++            shown = idx
++            for (i in views.indices) {
++                val tv = views[i]
++                val on = i == idx
++                tv.setTextColor(Color.parseColor(if (on) "#FF8A3D" else "#8E93A4"))
++                tv.textSize = if (on) 22f else 17f
++                tv.setTypeface(null, if (on) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
++            }
++            val tv = views[idx]
++            scroll.post { scroll.smoothScrollTo(0, tv.top - scroll.height / 2 + tv.height / 2) }
++        }
++
++        val ticker = object : Runnable {
++            override fun run() {
++                if (!v.isAttachedToWindow || scroll.visibility != View.VISIBLE) return
++                highlight()
++                v.postDelayed(this, 300)
++            }
++        }
++
++        fun build(r: BmoLyrics.Result) {
++            lines = r.lines
++            synced = r.synced
++            shown = -1
++            box.removeAllViews()
++            val pad = (scroll.height.takeIf { it > 0 } ?: coverView.height) / 2
++            box.setPadding(box.paddingLeft, pad, box.paddingRight, pad)
++            views = lines.map { l ->
++                val tv = TextView(ctx)
++                tv.text = l.text
++                tv.gravity = android.view.Gravity.CENTER
++                tv.setTextColor(Color.parseColor(if (r.synced) "#8E93A4" else "#E6E8EF"))
++                tv.textSize = 17f
++                tv.setPadding(0, 14, 0, 14)
++                box.addView(tv)
++                tv
++            }
++        }
++
++        fun openLyrics() {
++            lyricsOpen = true
++            coverView.visibility = View.INVISIBLE
++            scroll.alpha = 0f
++            scroll.visibility = View.VISIBLE
++            scroll.animate().alpha(1f).setDuration(250).start()
++            button.setText(R.string.bmo_lyrics)
++            if (!loaded) {
++                loaded = true
++                message(R.string.bmo_lyrics_loading)
++                scope.launch {
++                    val r = BmoLyrics.load(ctx, title, artist, service.length)
++                    if (r == null) message(R.string.bmo_lyrics_none) else build(r)
++                    v.post(ticker)
++                }
++            } else v.post(ticker)
++        }
++
++        fun closeLyrics() {
++            lyricsOpen = false
++            scroll.visibility = View.GONE
++            coverView.visibility = View.VISIBLE
++        }
++
++        button.visibility = View.VISIBLE
++        button.setOnClickListener { if (scroll.visibility == View.VISIBLE) closeLyrics() else openLyrics() }
++        scroll.setOnClickListener { closeLyrics() }
++        box.setOnClickListener { closeLyrics() }
++        if (lyricsOpen) openLyrics()
++    }
++
+     override val coverBitmapWidth: Int
+         get() = if (width > 0) width else context.resources.displayMetrics.widthPixels
+ 
+@@ -98,7 +207,12 @@ class CoverMediaSwitcher(context: Context, attrs: AttributeSet) : AudioMediaSwit
+             if (Settings.listTitleEllipsize == 4) it.isSelected = true
+         }
+ 
++        setupLyrics(v, coverView, title, artist)
+         addView(v)
+ 
+     }
++
++    companion object {
++        var lyricsOpen = false
++    }
+ }
