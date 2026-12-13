@@ -19,8 +19,8 @@ jobs:
       - name: BMO changes
         shell: python
         run: |
-          import re, os, shutil
-          import re, os, shutil
+          import re, os, shutil, subprocess, glob as G
+          subprocess.run(['git', 'apply', 'bmo.patch'], check=True)
           def edit(p, a, b):
               s = open(p).read(); n = re.sub(a, b, s)
               assert n != s, (p, a)
@@ -30,6 +30,14 @@ jobs:
           for f in [R+'/values/strings.xml', R+'/values-ar/strings.xml']:
               edit(f, r'(name="welcome_[a-z_]*">[^<]*?)VLC', r'\1BMO')
           edit(R+'/values/strings.xml', r'(name="app_name" translatable="false">)VLC<', r'\1BMO<')
+          keep = ('about_vlc_text', 'vlc_authors', 'whats_new', 'update_text', 'libvlc')
+          def swap(m):
+              if any(k in m.group(1) for k in keep) or 'http' in m.group(2) or 'videolan' in m.group(2).lower(): return m.group(0)
+              return m.group(1) + re.sub(r'(?<![A-Za-z])VLC(?![A-Za-z])', 'BMO', m.group(2)) + m.group(3)
+          for f in G.glob(R+'/values*/strings*.xml'):
+              t = open(f, encoding='utf-8').read()
+              n = re.sub(r'(<string name="[^"]*"[^>]*>)([^<]*)(</string>)', swap, t)
+              open(f, 'w', encoding='utf-8').write(n)
           C = R+'/values/colors.xml'
           for name, val in [('orange500','#FF8A3D'),('orange600','#FF8A3D'),('orange800','#FF8A3D'),
                             ('dark_background','#101218'),('onboarding_grey','#101218'),
