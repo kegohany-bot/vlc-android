@@ -12,11 +12,47 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.6.0
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: bmo-debug-key
       - name: BMO changes
+        shell: python
         run: |
-          mkdir -p libvlcjni/libvlc
-          sed -i 's|translatable="false">VLC<|translatable="false">BMO<|' application/resources/src/main/res/values/strings.xml
-          sed -i 's|multiDexEnabled = true|multiDexEnabled = true\n        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }|' application/app/build.gradle.kts
+          import re, os, shutil
+          import re, os, shutil
+          def edit(p, a, b):
+              s = open(p).read(); n = re.sub(a, b, s)
+              assert n != s, (p, a)
+              open(p, 'w').write(n)
+          R = 'application/resources/src/main/res'
+          V = 'application/vlc-android/res'
+          for f in [R+'/values/strings.xml', R+'/values-ar/strings.xml']:
+              edit(f, r'(name="welcome_[a-z_]*">[^<]*?)VLC', r'\1BMO')
+          edit(R+'/values/strings.xml', r'(name="app_name" translatable="false">)VLC<', r'\1BMO<')
+          C = R+'/values/colors.xml'
+          for name, val in [('orange500','#FF8A3D'),('orange600','#FF8A3D'),('orange800','#FF8A3D'),
+                            ('dark_background','#101218'),('onboarding_grey','#101218'),
+                            ('grey850','#1B1E28'),('grey875','#171A23')]:
+              edit(C, r'(name="%s">)#\w+' % name, r'\g<1>' + val)
+          def vector(size, scale, bg):
+              back = '<path android:fillColor="#FF8A3D" android:pathData="M12,2h24q10,0 10,10v24q0,10 -10,10h-24q-10,0 -10,-10v-24q0,-10 10,-10z"/>' if bg else ''
+              return f'''<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="{size}dp" android:height="{size}dp" android:viewportWidth="48" android:viewportHeight="48">{back}<group android:pivotX="24" android:pivotY="24" android:scaleX="{scale}" android:scaleY="{scale}"><path android:fillColor="{'#101218' if bg else '#FF8A3D'}" android:pathData="M18,13L36,24L18,35z"/></group></vector>'''
+          open(R+'/drawable/ic_icon.xml','w').write(vector(48, 1, True))
+          open(R+'/drawable/bmo_fg.xml','w').write(vector(108, 0.65, False))
+          fg = '@drawable/bmo_fg'
+          import glob
+          pics = glob.glob('bmo_icon*')
+          if pics:
+              ext = pics[0].lower().rsplit('.', 1)[-1]
+              if ext not in ('png', 'jpg', 'jpeg'): ext = 'png'
+              os.makedirs(V+'/drawable-nodpi', exist_ok=True)
+              shutil.copy(pics[0], V+'/drawable-nodpi/bmo_user.'+ext)
+              open(V+'/drawable-nodpi/bmo_fg_user.xml','w').write('<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/bmo_user" android:inset="18%"/>')
+              fg = '@drawable/bmo_fg_user'
+          open(V+'/mipmap-anydpi-v26/ic_launcher.xml','w').write(f'''<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/dark_background"/><foreground android:drawable="{fg}"/></adaptive-icon>''')
+          edit('application/app/build.gradle.kts', r'multiDexEnabled = true', 'multiDexEnabled = true\n        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }')
+          os.makedirs('libvlcjni/libvlc', exist_ok=True)
       - run: gradle :application:app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
