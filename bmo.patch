@@ -247,10 +247,100 @@ index 26a4b2e..44b2626 100644
              app:layout_insetEdge="bottom"
              app:menu="@menu/bottom_navigation" />
 diff --git a/application/vlc-android/res/layout/player_hud.xml b/application/vlc-android/res/layout/player_hud.xml
-index 1ba9c0f..411c918 100644
+index 1ba9c0f..feb89f8 100644
 --- a/application/vlc-android/res/layout/player_hud.xml
 +++ b/application/vlc-android/res/layout/player_hud.xml
-@@ -418,6 +418,7 @@
+@@ -237,6 +237,89 @@
+                 vlc:length="@{progress.length}"
+                 vlc:time="@{progress.time}" />
+ 
++        <LinearLayout
++                android:id="@+id/bmo_chips"
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:layout_marginStart="24dp"
++                android:layout_marginBottom="2dp"
++                android:orientation="horizontal"
++                vlc:layout_constraintBottom_toTopOf="@+id/player_overlay_time"
++                vlc:layout_constraintStart_toStartOf="parent">
++
++            <TextView
++                    android:id="@+id/bmo_speed"
++                    android:layout_width="wrap_content"
++                    android:layout_height="wrap_content"
++                    android:layout_marginEnd="8dp"
++                    android:background="@drawable/bmo_pill"
++                    android:paddingStart="12dp"
++                    android:paddingTop="5dp"
++                    android:paddingEnd="12dp"
++                    android:paddingBottom="5dp"
++                    android:text="1x"
++                    android:textColor="#FF8A3D"
++                    android:textSize="13sp"
++                    android:textStyle="bold" />
++            <TextView
++                    android:id="@+id/bmo_skip"
++                    android:layout_width="wrap_content"
++                    android:layout_height="wrap_content"
++                    android:layout_marginEnd="8dp"
++                    android:background="@drawable/bmo_pill"
++                    android:paddingStart="12dp"
++                    android:paddingTop="5dp"
++                    android:paddingEnd="12dp"
++                    android:paddingBottom="5dp"
++                    android:text="+85s"
++                    android:textColor="#FF8A3D"
++                    android:textSize="13sp"
++                    android:textStyle="bold" />
++            <TextView
++                    android:id="@+id/bmo_shot"
++                    android:layout_width="wrap_content"
++                    android:layout_height="wrap_content"
++                    android:layout_marginEnd="8dp"
++                    android:background="@drawable/bmo_pill"
++                    android:paddingStart="12dp"
++                    android:paddingTop="5dp"
++                    android:paddingEnd="12dp"
++                    android:paddingBottom="5dp"
++                    android:text="@string/bmo_shot"
++                    android:textColor="#FF8A3D"
++                    android:textSize="13sp"
++                    android:textStyle="bold" />
++            <TextView
++                    android:id="@+id/bmo_loop"
++                    android:layout_width="wrap_content"
++                    android:layout_height="wrap_content"
++                    android:layout_marginEnd="8dp"
++                    android:alpha="0.6"
++                    android:background="@drawable/bmo_pill"
++                    android:paddingStart="12dp"
++                    android:paddingTop="5dp"
++                    android:paddingEnd="12dp"
++                    android:paddingBottom="5dp"
++                    android:text="@string/bmo_loop"
++                    android:textColor="#FF8A3D"
++                    android:textSize="13sp"
++                    android:textStyle="bold" />
++            <TextView
++                    android:id="@+id/bmo_ends"
++                    android:layout_width="wrap_content"
++                    android:layout_height="wrap_content"
++                    android:layout_marginEnd="8dp"
++                    android:background="@drawable/bmo_pill"
++                    android:paddingStart="12dp"
++                    android:paddingTop="5dp"
++                    android:paddingEnd="12dp"
++                    android:paddingBottom="5dp"
++                    android:text=""
++                    android:textColor="#FF8A3D"
++                    android:textSize="13sp"
++                    android:textStyle="bold" />
++        </LinearLayout>
++
+ <!--           ⚠️ margin are set in code!!!-->
+         <org.videolan.vlc.gui.view.AccessibleSeekBar
+                 android:id="@+id/player_overlay_seekbar"
+@@ -418,6 +501,7 @@
                      android:id="@+id/player_overlay_play"
                      android:layout_width="wrap_content"
                      android:layout_height="wrap_content"
@@ -312,12 +402,36 @@ index 5288e56..ebe63cb 100644
                          android:scaleType="centerCrop"
                          android:src="@{cover}"
                          tools:src="@tools:sample/backgrounds/scenic"
+diff --git a/application/vlc-android/res/menu/bottom_navigation.xml b/application/vlc-android/res/menu/bottom_navigation.xml
+index f8827bd..a65cb67 100644
+--- a/application/vlc-android/res/menu/bottom_navigation.xml
++++ b/application/vlc-android/res/menu/bottom_navigation.xml
+@@ -37,15 +37,17 @@
+             android:icon="@drawable/ic_menu_audio" />
+     <item
+             android:id="@+id/nav_directories"
++            android:visible="false"
+             android:title="@string/browse"
+             android:icon="@drawable/ic_folder" />
+     <item
+             android:id="@+id/nav_playlists"
++            android:visible="false"
+             android:title="@string/playlists"
+             android:icon="@drawable/ic_playlist" />
+     <item
+             android:id="@+id/nav_more"
+-            android:title="@string/more"
++            android:title="@string/bmo_settings"
+             android:icon="@drawable/ic_nav_more" />
+ 
+ </menu>
+\ No newline at end of file
 diff --git a/application/vlc-android/res/values-ar/bmo_strings.xml b/application/vlc-android/res/values-ar/bmo_strings.xml
 new file mode 100644
-index 0000000..1aa6270
+index 0000000..060df83
 --- /dev/null
 +++ b/application/vlc-android/res/values-ar/bmo_strings.xml
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,17 @@
 +<resources>
 +    <string name="bmo_lyrics">كلمات</string>
 +    <string name="bmo_lyrics_loading">جاري تحميل الكلمات…</string>
@@ -330,6 +444,10 @@ index 0000000..1aa6270
 +    <string name="bmo_dl_lyrics">كلمات ↓</string>
 +    <string name="bmo_dl_start">جاري تحميل الكلمات…</string>
 +    <string name="bmo_dl_done">الكلمات جاهزة: %1$d من %2$d</string>
++    <string name="bmo_settings">الإعدادات</string>
++    <string name="bmo_ends_at">ينتهي %1$s</string>
++    <string name="bmo_shot">لقطة</string>
++    <string name="bmo_loop">تكرار</string>
 +</resources>
 diff --git a/application/vlc-android/res/values-night/bmo_colors.xml b/application/vlc-android/res/values-night/bmo_colors.xml
 new file mode 100644
@@ -353,10 +471,10 @@ index 0000000..c63f1b5
 +</resources>
 diff --git a/application/vlc-android/res/values/bmo_strings.xml b/application/vlc-android/res/values/bmo_strings.xml
 new file mode 100644
-index 0000000..d495e4c
+index 0000000..b51b1e9
 --- /dev/null
 +++ b/application/vlc-android/res/values/bmo_strings.xml
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,17 @@
 +<resources>
 +    <string name="bmo_lyrics">Lyrics</string>
 +    <string name="bmo_lyrics_loading">Loading lyrics…</string>
@@ -369,6 +487,10 @@ index 0000000..d495e4c
 +    <string name="bmo_dl_lyrics">Lyrics ↓</string>
 +    <string name="bmo_dl_start">Downloading lyrics…</string>
 +    <string name="bmo_dl_done">Lyrics ready: %1$d of %2$d</string>
++    <string name="bmo_settings">Settings</string>
++    <string name="bmo_ends_at">Ends %1$s</string>
++    <string name="bmo_shot">Shot</string>
++    <string name="bmo_loop">Loop</string>
 +</resources>
 diff --git a/application/vlc-android/res/values/styles.xml b/application/vlc-android/res/values/styles.xml
 index 5dada5c..882d26f 100644
@@ -458,21 +580,30 @@ index 83fb864..ccb8a02 100644
          val coordinator = view.rootView.findViewById<CoordinatorLayout>(R.id.coordinator)
          val fab = view.rootView.findViewById<FloatingActionButton>(R.id.fab)
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlayer.kt b/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlayer.kt
-index d72478d..b3e4b17 100644
+index d72478d..e732689 100644
 --- a/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlayer.kt
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlayer.kt
-@@ -180,6 +180,7 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
+@@ -180,6 +180,8 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
      private var audioPlayProgressMode:Boolean = false
      private var lastEndsAt = -1L
      private var isDragging = false
 +    private var bmoShowingLine = false
++    private var bmoRequested: String? = null
      private var currentChapters: Pair<MediaWrapper,  List<MediaPlayer.Chapter>?>? = null
      private lateinit var callback: SwipeDragItemTouchHelperCallback
  
-@@ -629,6 +630,14 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
+@@ -629,6 +631,22 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
       */
      private fun updateProgress(progress: PlaybackProgress) {
          if (playlistModel.currentMediaPosition == -1) return
++        val bmoTitle = playlistModel.title
++        if (bmoTitle != null && bmoTitle != bmoRequested) {
++            bmoRequested = bmoTitle
++            val appCtx = requireContext().applicationContext
++            val bmoArtist = playlistModel.artist
++            val bmoLen = progress.length
++            viewLifecycleOwner.lifecycleScope.launch { org.videolan.vlc.gui.view.BmoLyrics.load(appCtx, bmoTitle, bmoArtist, bmoLen) }
++        }
 +        val bmoLine = org.videolan.vlc.gui.view.BmoLyrics.lineAt(playlistModel.title, progress.time)
 +        if (bmoLine != null) {
 +            binding.songSubtitle?.text = bmoLine
@@ -692,6 +823,80 @@ index 0000000..b8abd4a
 +        }
 +    }
 +}
+diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/BmoPlayerExtras.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoPlayerExtras.kt
+new file mode 100644
+index 0000000..bf633a3
+--- /dev/null
++++ b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoPlayerExtras.kt
+@@ -0,0 +1,68 @@
++package org.videolan.vlc.gui.video
++
++import android.support.v4.media.session.PlaybackStateCompat
++import android.view.View
++import android.widget.TextView
++import org.videolan.vlc.R
++
++/** Extra quick actions on the video player HUD: speed cycle, skip intro, screenshot, "ends at" clock. */
++object BmoPlayerExtras {
++    private val speeds = floatArrayOf(1.0f, 1.25f, 1.5f, 2.0f, 0.75f)
++
++    private fun label(r: Float) = r.toString().removeSuffix(".0") + "x"
++
++    fun attach(player: VideoPlayerActivity, root: View) {
++        val speed = root.findViewById<TextView?>(R.id.bmo_speed)
++        val skip = root.findViewById<TextView?>(R.id.bmo_skip)
++        val shot = root.findViewById<TextView?>(R.id.bmo_shot)
++        val ends = root.findViewById<TextView?>(R.id.bmo_ends)
++
++        speed?.text = label(player.service?.rate ?: 1f)
++        speed?.setOnClickListener {
++            val s = player.service ?: return@setOnClickListener
++            val cur = s.rate
++            val idx = speeds.indexOfFirst { kotlin.math.abs(it - cur) < 0.01f }
++            val next = speeds[(idx + 1) % speeds.size]
++            s.setRate(next, false)
++            speed.text = label(next)
++        }
++        skip?.setOnClickListener {
++            val s = player.service ?: return@setOnClickListener
++            val len = s.length
++            val target = s.getTime() + 85000L
++            s.seek(if (len > 0) minOf(target, len - 1000L) else target)
++        }
++        shot?.setOnClickListener { player.takeScreenshot() }
++
++        val loop = root.findViewById<TextView?>(R.id.bmo_loop)
++        loop?.setOnClickListener {
++            val s = player.service ?: return@setOnClickListener
++            val on = s.repeatType == PlaybackStateCompat.REPEAT_MODE_ONE
++            s.repeatType = if (on) PlaybackStateCompat.REPEAT_MODE_NONE else PlaybackStateCompat.REPEAT_MODE_ONE
++            loop.alpha = if (on) 0.6f else 1f
++        }
++
++        if (ends != null) {
++            val tick = object : Runnable {
++                override fun run() {
++                    if (player.isFinishing || player.isDestroyed) return
++                    val s = player.service
++                    val len = s?.length ?: 0L
++                    if (s != null && len > 0L) {
++                        val rate = if (s.rate > 0f) s.rate else 1f
++                        val left = ((len - s.getTime()) / rate).toLong()
++                        val at = java.util.Date(System.currentTimeMillis() + left)
++                        val clock = android.text.format.DateFormat.getTimeFormat(ends.context).format(at)
++                        ends.text = ends.context.getString(R.string.bmo_ends_at, clock)
++                        ends.visibility = View.VISIBLE
++                        speed?.text = label(s.rate)
++                    } else {
++                        ends.visibility = View.GONE
++                    }
++                    ends.postDelayed(this, 1000)
++                }
++            }
++            ends.postDelayed(tick, 500)
++        }
++    }
++}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/VideoGridFragment.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/VideoGridFragment.kt
 index e6d2b71..45d8846 100644
 --- a/application/vlc-android/src/org/videolan/vlc/gui/video/VideoGridFragment.kt
@@ -704,6 +909,18 @@ index e6d2b71..45d8846 100644
          binding.fastScroller.attachToCoordinator(requireActivity().findViewById<View>(R.id.appbar) as AppBarLayout, requireActivity().findViewById<View>(R.id.coordinator) as CoordinatorLayout, requireActivity().findViewById<View>(R.id.fab) as FloatingActionButton)
          binding.fastScroller.setRecyclerView(binding.videoGrid, viewModel.provider)
  
+diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt
+index 3b197b7..d8c03fb 100644
+--- a/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt
++++ b/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt
+@@ -569,6 +569,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
+                 hudBinding = DataBindingUtil.bind(player.findViewById(R.id.progress_overlay)) ?: return
+                 hudBinding.player = player
+                 hudBinding.progress = service.playlistManager.player.progress
++                BmoPlayerExtras.attach(player, hudBinding.progressOverlay)
+                 abRepeatAddMarker = hudBinding.abRepeatContainer.findViewById(R.id.ab_repeat_add_marker)
+                 service.playlistManager.abRepeat.observe(player) { abvalues ->
+                     if (abvalues.start != -1L && abvalues.stop != -1L && player.settings.getBoolean(KEY_ALWAYS_FAST_SEEK, false)) {
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/view/BmoLyrics.kt b/application/vlc-android/src/org/videolan/vlc/gui/view/BmoLyrics.kt
 new file mode 100644
 index 0000000..9f3f480
