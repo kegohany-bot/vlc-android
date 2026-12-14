@@ -6,6 +6,14 @@ index 0000000..75814de
 @@ -0,0 +1 @@
 +<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#1B1E28"/><corners android:radius="14dp"/></shape>
 \ No newline at end of file
+diff --git a/application/resources/src/main/res/drawable-night/bmo_mini_bg.xml b/application/resources/src/main/res/drawable-night/bmo_mini_bg.xml
+new file mode 100644
+index 0000000..153f043
+--- /dev/null
++++ b/application/resources/src/main/res/drawable-night/bmo_mini_bg.xml
+@@ -0,0 +1 @@
++<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#1B1E28"/><corners android:topLeftRadius="22dp" android:topRightRadius="22dp"/></shape>
+\ No newline at end of file
 diff --git a/application/resources/src/main/res/drawable/bmo_card.xml b/application/resources/src/main/res/drawable/bmo_card.xml
 new file mode 100644
 index 0000000..e124815
@@ -21,6 +29,14 @@ index 0000000..df66811
 +++ b/application/resources/src/main/res/drawable/bmo_lang_pill.xml
 @@ -0,0 +1 @@
 +<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#00000000"/><stroke android:width="1dp" android:color="#FF8A3D"/><corners android:radius="16dp"/></shape>
+\ No newline at end of file
+diff --git a/application/resources/src/main/res/drawable/bmo_mini_bg.xml b/application/resources/src/main/res/drawable/bmo_mini_bg.xml
+new file mode 100644
+index 0000000..9d21a54
+--- /dev/null
++++ b/application/resources/src/main/res/drawable/bmo_mini_bg.xml
+@@ -0,0 +1 @@
++<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#F4F5F9"/><corners android:topLeftRadius="22dp" android:topRightRadius="22dp"/></shape>
 \ No newline at end of file
 diff --git a/application/resources/src/main/res/drawable/bmo_nav_item.xml b/application/resources/src/main/res/drawable/bmo_nav_item.xml
 new file mode 100644
@@ -83,6 +99,27 @@ index 346744d..47f6f1f 100644
                  vlc:asyncText="@{item.title}"
                  vlc:layout_constraintBottom_toTopOf="@+id/subtitle"
                  vlc:layout_constraintEnd_toStartOf="@+id/linearLayout6"
+diff --git a/application/vlc-android/res/layout/audio_player.xml b/application/vlc-android/res/layout/audio_player.xml
+index 6c6f2f2..de5581e 100644
+--- a/application/vlc-android/res/layout/audio_player.xml
++++ b/application/vlc-android/res/layout/audio_player.xml
+@@ -202,7 +202,7 @@
+                     android:id="@+id/header_background"
+                     android:layout_width="0dp"
+                     android:layout_height="0dp"
+-                    android:background="?attr/audio_header_background"
++                    android:background="@drawable/bmo_mini_bg"
+                     android:minHeight="68dp"
+                     app:layout_constraintBottom_toBottomOf="parent"
+                     app:layout_constraintLeft_toLeftOf="parent"
+@@ -213,6 +213,7 @@
+                     android:id="@+id/header_divider"
+                     android:layout_width="0dp"
+                     android:layout_height="1dp"
++                    android:alpha="0"
+                     android:background="?attr/audio_header_divider"
+                     app:layout_constraintBottom_toBottomOf="parent"
+                     app:layout_constraintLeft_toLeftOf="parent"
 diff --git a/application/vlc-android/res/layout/cover_media_switcher_item.xml b/application/vlc-android/res/layout/cover_media_switcher_item.xml
 index 348a805..a2f573a 100644
 --- a/application/vlc-android/res/layout/cover_media_switcher_item.xml
@@ -165,6 +202,23 @@ index a5203a4..c9ac674 100644
  
      </com.google.android.material.appbar.MaterialToolbar>
  
+diff --git a/application/vlc-android/res/layout/video_list_card.xml b/application/vlc-android/res/layout/video_list_card.xml
+index 5288e56..0eed485 100644
+--- a/application/vlc-android/res/layout/video_list_card.xml
++++ b/application/vlc-android/res/layout/video_list_card.xml
+@@ -82,7 +82,11 @@
+     <androidx.constraintlayout.widget.ConstraintLayout
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+-            android:background="?attr/video_list_background"
++            android:background="@drawable/bmo_card"
++            android:layout_marginStart="12dp"
++            android:layout_marginEnd="12dp"
++            android:layout_marginTop="4dp"
++            android:layout_marginBottom="4dp"
+             android:clickable="true"
+             android:focusable="true"
+             vlc:mediaContentDescription="@{media}"
 diff --git a/application/vlc-android/res/values-ar/bmo_strings.xml b/application/vlc-android/res/values-ar/bmo_strings.xml
 new file mode 100644
 index 0000000..1e76844
@@ -214,7 +268,7 @@ index b291fe5..2edb0a0 100644
              }
              return@withContext bob.build()
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/MainActivity.kt b/application/vlc-android/src/org/videolan/vlc/gui/MainActivity.kt
-index fc2f462..2878d6b 100644
+index fc2f462..ccc511e 100644
 --- a/application/vlc-android/src/org/videolan/vlc/gui/MainActivity.kt
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/MainActivity.kt
 @@ -25,6 +25,8 @@ import android.app.AlertDialog
@@ -226,18 +280,17 @@ index fc2f462..2878d6b 100644
  import android.view.KeyEvent
  import android.view.Menu
  import android.view.MenuItem
-@@ -230,8 +232,19 @@ class MainActivity : ContentActivity(),
+@@ -230,8 +232,18 @@ class MainActivity : ContentActivity(),
      }
  
  
 +    private fun toggleBmoLanguage() {
 +        val cur = settings.getString(KEY_SET_LOCALE, "") ?: ""
 +        val arabicNow = cur == "ar" || (cur.isEmpty() && java.util.Locale.getDefault().language == "ar")
-+        settings.edit().putString(KEY_SET_LOCALE, if (arabicNow) "en" else "ar").commit()
-+        val launch = packageManager.getLaunchIntentForPackage(packageName) ?: return
-+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-+        startActivity(launch)
-+        android.os.Process.killProcess(android.os.Process.myPid())
++        val next = if (arabicNow) "en" else "ar"
++        settings.edit().putString(KEY_SET_LOCALE, next).apply()
++        org.videolan.resources.AppContextProvider.setLocale(next)
++        recreate()
 +    }
 +
      private fun prepareActionBar() {
