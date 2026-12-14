@@ -14,6 +14,22 @@ index 0000000..e124815
 @@ -0,0 +1 @@
 +<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#EEF0F5"/><corners android:radius="14dp"/></shape>
 \ No newline at end of file
+diff --git a/application/resources/src/main/res/drawable/bmo_lang_pill.xml b/application/resources/src/main/res/drawable/bmo_lang_pill.xml
+new file mode 100644
+index 0000000..df66811
+--- /dev/null
++++ b/application/resources/src/main/res/drawable/bmo_lang_pill.xml
+@@ -0,0 +1 @@
++<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#00000000"/><stroke android:width="1dp" android:color="#FF8A3D"/><corners android:radius="16dp"/></shape>
+\ No newline at end of file
+diff --git a/application/resources/src/main/res/drawable/bmo_nav_item.xml b/application/resources/src/main/res/drawable/bmo_nav_item.xml
+new file mode 100644
+index 0000000..94b41ac
+--- /dev/null
++++ b/application/resources/src/main/res/drawable/bmo_nav_item.xml
+@@ -0,0 +1 @@
++<selector xmlns:android="http://schemas.android.com/apk/res/android"><item android:state_checked="true"><inset android:insetLeft="14dp" android:insetRight="14dp" android:insetTop="6dp" android:insetBottom="6dp"><shape><solid android:color="#33FF8A3D"/><corners android:radius="18dp"/></shape></inset></item><item><shape><solid android:color="#00000000"/></shape></item></selector>
+\ No newline at end of file
 diff --git a/application/resources/src/main/res/drawable/bmo_pill.xml b/application/resources/src/main/res/drawable/bmo_pill.xml
 new file mode 100644
 index 0000000..24d8898
@@ -112,6 +128,43 @@ index 348a805..a2f573a 100644
          </androidx.cardview.widget.CardView>
  
  
+diff --git a/application/vlc-android/res/layout/main.xml b/application/vlc-android/res/layout/main.xml
+index 26a4b2e..08787cd 100644
+--- a/application/vlc-android/res/layout/main.xml
++++ b/application/vlc-android/res/layout/main.xml
+@@ -69,6 +69,7 @@
+             android:layout_gravity="bottom"
+             android:background="?attr/bottom_navigation_background"
+             app:elevation="16dp"
++            app:itemBackground="@drawable/bmo_nav_item"
+             app:itemIconTint="@color/bottom_navigation_selector"
+             app:itemRippleColor="?attr/bottom_navigation_focus"
+             app:itemTextColor="@color/bottom_navigation_selector"
+diff --git a/application/vlc-android/res/layout/toolbar.xml b/application/vlc-android/res/layout/toolbar.xml
+index a5203a4..c9ac674 100644
+--- a/application/vlc-android/res/layout/toolbar.xml
++++ b/application/vlc-android/res/layout/toolbar.xml
+@@ -39,6 +39,20 @@
+                 android:textAppearance="@style/ToolbarTitleText"
+                 android:text="@string/app_name" />
+ 
++        <TextView
++                android:id="@+id/bmo_lang_button"
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:background="@drawable/bmo_lang_pill"
++                android:paddingStart="12dp"
++                android:paddingTop="4dp"
++                android:paddingEnd="12dp"
++                android:paddingBottom="4dp"
++                android:text="EN | ع"
++                android:textColor="#FF8A3D"
++                android:textSize="13sp"
++                android:textStyle="bold" />
++
+ 
+     </com.google.android.material.appbar.MaterialToolbar>
+ 
 diff --git a/application/vlc-android/res/values-ar/bmo_strings.xml b/application/vlc-android/res/values-ar/bmo_strings.xml
 new file mode 100644
 index 0000000..1e76844
@@ -134,6 +187,65 @@ index 0000000..e0ff402
 +    <string name="bmo_lyrics_loading">Loading lyrics…</string>
 +    <string name="bmo_lyrics_none">No lyrics found for this song</string>
 +</resources>
+diff --git a/application/vlc-android/res/values/styles.xml b/application/vlc-android/res/values/styles.xml
+index 5dada5c..a8a7a6e 100644
+--- a/application/vlc-android/res/values/styles.xml
++++ b/application/vlc-android/res/values/styles.xml
+@@ -689,7 +689,7 @@
+     </style>
+ 
+     <style name="VLCCardView" parent="@style/Widget.MaterialComponents.CardView">
+-        <item name="cardCornerRadius">4dp</item>
++        <item name="cardCornerRadius">16dp</item>
+         <item name="background">?attr/card_background</item>
+         <item name="android:foreground">?android:attr/selectableItemBackground</item>
+         <item name="android:clickable">true</item>
+diff --git a/application/vlc-android/src/org/videolan/vlc/PlaybackService.kt b/application/vlc-android/src/org/videolan/vlc/PlaybackService.kt
+index b291fe5..2edb0a0 100644
+--- a/application/vlc-android/src/org/videolan/vlc/PlaybackService.kt
++++ b/application/vlc-android/src/org/videolan/vlc/PlaybackService.kt
+@@ -1256,7 +1256,7 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
+                     //In case of format not supported
+                         bob.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, cover.copy(config, false))
+                     else
+-                        bob.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, ctx.getBitmapFromDrawable(R.drawable.ic_no_media, 512, 512))
++                        bob.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, ctx.getBitmapFromDrawable(ctx.resources.getIdentifier("bmo_bg", "drawable", ctx.packageName).let { if (it != 0) it else R.drawable.ic_no_media }, 512, 512))
+                 }
+             }
+             return@withContext bob.build()
+diff --git a/application/vlc-android/src/org/videolan/vlc/gui/MainActivity.kt b/application/vlc-android/src/org/videolan/vlc/gui/MainActivity.kt
+index fc2f462..2878d6b 100644
+--- a/application/vlc-android/src/org/videolan/vlc/gui/MainActivity.kt
++++ b/application/vlc-android/src/org/videolan/vlc/gui/MainActivity.kt
+@@ -25,6 +25,8 @@ import android.app.AlertDialog
+ import android.content.Intent
+ import android.content.pm.PackageManager
+ import android.os.Bundle
++import android.widget.TextView
++import org.videolan.tools.KEY_SET_LOCALE
+ import android.view.KeyEvent
+ import android.view.Menu
+ import android.view.MenuItem
+@@ -230,8 +232,19 @@ class MainActivity : ContentActivity(),
+     }
+ 
+ 
++    private fun toggleBmoLanguage() {
++        val cur = settings.getString(KEY_SET_LOCALE, "") ?: ""
++        val arabicNow = cur == "ar" || (cur.isEmpty() && java.util.Locale.getDefault().language == "ar")
++        settings.edit().putString(KEY_SET_LOCALE, if (arabicNow) "en" else "ar").commit()
++        val launch = packageManager.getLaunchIntentForPackage(packageName) ?: return
++        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
++        startActivity(launch)
++        android.os.Process.killProcess(android.os.Process.myPid())
++    }
++
+     private fun prepareActionBar() {
+         toolbarIcon = findViewById(R.id.toolbar_icon)
++        findViewById<TextView?>(R.id.bmo_lang_button)?.setOnClickListener { toggleBmoLanguage() }
+         updateIncognitoModeIcon()
+         supportActionBar?.run {
+             setDisplayHomeAsUpEnabled(false)
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/view/BmoLyrics.kt b/application/vlc-android/src/org/videolan/vlc/gui/view/BmoLyrics.kt
 new file mode 100644
 index 0000000..cb67588
