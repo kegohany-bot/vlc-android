@@ -120,6 +120,23 @@ index 6c6f2f2..de5581e 100644
                      android:background="?attr/audio_header_divider"
                      app:layout_constraintBottom_toBottomOf="parent"
                      app:layout_constraintLeft_toLeftOf="parent"
+diff --git a/application/vlc-android/res/layout/browser_item.xml b/application/vlc-android/res/layout/browser_item.xml
+index 15eb5a1..153a53b 100644
+--- a/application/vlc-android/res/layout/browser_item.xml
++++ b/application/vlc-android/res/layout/browser_item.xml
+@@ -79,7 +79,11 @@
+     <androidx.constraintlayout.widget.ConstraintLayout
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+-            android:background="@{bgColor}"
++            android:background="@drawable/bmo_card"
++            android:layout_marginStart="12dp"
++            android:layout_marginEnd="12dp"
++            android:layout_marginTop="4dp"
++            android:layout_marginBottom="4dp"
+             android:clickable="@{holder != null}"
+             android:id="@+id/browser_container"
+             android:contentDescription="@{TalkbackUtil.INSTANCE.getDir(context, item, favorite)}"
 diff --git a/application/vlc-android/res/layout/cover_media_switcher_item.xml b/application/vlc-android/res/layout/cover_media_switcher_item.xml
 index 348a805..a2f573a 100644
 --- a/application/vlc-android/res/layout/cover_media_switcher_item.xml
@@ -177,6 +194,18 @@ index 26a4b2e..08787cd 100644
              app:itemIconTint="@color/bottom_navigation_selector"
              app:itemRippleColor="?attr/bottom_navigation_focus"
              app:itemTextColor="@color/bottom_navigation_selector"
+diff --git a/application/vlc-android/res/layout/player_hud.xml b/application/vlc-android/res/layout/player_hud.xml
+index 1ba9c0f..411c918 100644
+--- a/application/vlc-android/res/layout/player_hud.xml
++++ b/application/vlc-android/res/layout/player_hud.xml
+@@ -418,6 +418,7 @@
+                     android:id="@+id/player_overlay_play"
+                     android:layout_width="wrap_content"
+                     android:layout_height="wrap_content"
++                    android:tint="#FF8A3D"
+                     android:background="?attr/selectableItemBackgroundBorderless"
+                     android:clickable="true"
+                     android:contentDescription="@string/play"
 diff --git a/application/vlc-android/res/layout/toolbar.xml b/application/vlc-android/res/layout/toolbar.xml
 index a5203a4..c9ac674 100644
 --- a/application/vlc-android/res/layout/toolbar.xml
