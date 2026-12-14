@@ -58,6 +58,12 @@ jobs:
               shutil.copy(pics[0], V+'/drawable-nodpi/bmo_user.'+ext)
               open(V+'/drawable-nodpi/bmo_fg_user.xml','w').write('<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/bmo_user" android:inset="18%"/>')
               fg = '@drawable/bmo_fg_user'
+          bgs = glob.glob('bmo_bg*')
+          if bgs:
+              e = bgs[0].lower().rsplit('.', 1)[-1]
+              if e not in ('png', 'jpg', 'jpeg'): e = 'png'
+              os.makedirs(V+'/drawable-nodpi', exist_ok=True)
+              shutil.copy(bgs[0], V+'/drawable-nodpi/bmo_bg.'+e)
           open(V+'/mipmap-anydpi-v26/ic_launcher.xml','w').write(f'''<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/dark_background"/><foreground android:drawable="{fg}"/></adaptive-icon>''')
           edit('application/app/build.gradle.kts', r'multiDexEnabled = true', 'multiDexEnabled = true\n        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }')
           os.makedirs('libvlcjni/libvlc', exist_ok=True)
