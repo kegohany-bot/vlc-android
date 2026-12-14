@@ -62,6 +62,14 @@ index 0000000..228adae
 @@ -0,0 +1 @@
 +<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#00000000"/><corners android:radius="10dp"/></shape>
 \ No newline at end of file
+diff --git a/application/resources/src/main/res/drawable/bmo_tab_indicator.xml b/application/resources/src/main/res/drawable/bmo_tab_indicator.xml
+new file mode 100644
+index 0000000..b1bd503
+--- /dev/null
++++ b/application/resources/src/main/res/drawable/bmo_tab_indicator.xml
+@@ -0,0 +1 @@
++<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#FF8A3D"/><corners android:radius="3dp"/></shape>
+\ No newline at end of file
 diff --git a/application/vlc-android/res/layout/audio_browser_item.xml b/application/vlc-android/res/layout/audio_browser_item.xml
 index 346744d..47f6f1f 100644
 --- a/application/vlc-android/res/layout/audio_browser_item.xml
@@ -137,6 +145,19 @@ index 15eb5a1..153a53b 100644
              android:clickable="@{holder != null}"
              android:id="@+id/browser_container"
              android:contentDescription="@{TalkbackUtil.INSTANCE.getDir(context, item, favorite)}"
+diff --git a/application/vlc-android/res/layout/card_browser_item.xml b/application/vlc-android/res/layout/card_browser_item.xml
+index 441ac93..1d2a85e 100644
+--- a/application/vlc-android/res/layout/card_browser_item.xml
++++ b/application/vlc-android/res/layout/card_browser_item.xml
+@@ -92,6 +92,8 @@
+             android:layout_height="wrap_content"
+             android:id="@+id/browser_container"
+             style="@style/VLCCardView.NoShadow"
++            app:cardBackgroundColor="@color/bmo_card_fill"
++            app:strokeWidth="0dp"
+             android:contentDescription="@{TalkbackUtil.INSTANCE.getDir(context, item, favorite)}"
+             app:mediaContentDescription="@{item}"
+             android:longClickable="@{hasContextMenu || item.getItemType() == MediaLibraryItem.TYPE_STORAGE}"
 diff --git a/application/vlc-android/res/layout/cover_media_switcher_item.xml b/application/vlc-android/res/layout/cover_media_switcher_item.xml
 index 348a805..9b99098 100644
 --- a/application/vlc-android/res/layout/cover_media_switcher_item.xml
@@ -203,12 +224,15 @@ index 348a805..9b99098 100644
  
  
 diff --git a/application/vlc-android/res/layout/main.xml b/application/vlc-android/res/layout/main.xml
-index 26a4b2e..efadc0e 100644
+index 26a4b2e..44b2626 100644
 --- a/application/vlc-android/res/layout/main.xml
 +++ b/application/vlc-android/res/layout/main.xml
-@@ -69,10 +69,11 @@
+@@ -67,12 +67,13 @@
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
              android:layout_gravity="bottom"
-             android:background="?attr/bottom_navigation_background"
+-            android:background="?attr/bottom_navigation_background"
++            android:background="@color/bmo_nav_bg"
              app:elevation="16dp"
 +            app:itemBackground="@drawable/bmo_nav_item"
              app:itemIconTint="@color/bottom_navigation_selector"
@@ -275,10 +299,10 @@ index 5288e56..0eed485 100644
              vlc:mediaContentDescription="@{media}"
 diff --git a/application/vlc-android/res/values-ar/bmo_strings.xml b/application/vlc-android/res/values-ar/bmo_strings.xml
 new file mode 100644
-index 0000000..dce1d5f
+index 0000000..d2372ba
 --- /dev/null
 +++ b/application/vlc-android/res/values-ar/bmo_strings.xml
-@@ -0,0 +1,8 @@
+@@ -0,0 +1,10 @@
 +<resources>
 +    <string name="bmo_lyrics">كلمات</string>
 +    <string name="bmo_lyrics_loading">جاري تحميل الكلمات…</string>
@@ -286,13 +310,35 @@ index 0000000..dce1d5f
 +    <string name="bmo_continue">كمّل المشاهدة</string>
 +    <string name="bmo_copied">اتنسخ السطر</string>
 +    <string name="bmo_recent">اتشغل مؤخراً</string>
++    <string name="bmo_left">%1$d د متبقية</string>
++    <string name="bmo_play_all">تشغيل الكل</string>
++</resources>
+diff --git a/application/vlc-android/res/values-night/bmo_colors.xml b/application/vlc-android/res/values-night/bmo_colors.xml
+new file mode 100644
+index 0000000..33ce7e9
+--- /dev/null
++++ b/application/vlc-android/res/values-night/bmo_colors.xml
+@@ -0,0 +1,4 @@
++<resources>
++    <color name="bmo_card_fill">#1B1E28</color>
++    <color name="bmo_nav_bg">#0C0E13</color>
++</resources>
+diff --git a/application/vlc-android/res/values/bmo_colors.xml b/application/vlc-android/res/values/bmo_colors.xml
+new file mode 100644
+index 0000000..c63f1b5
+--- /dev/null
++++ b/application/vlc-android/res/values/bmo_colors.xml
+@@ -0,0 +1,4 @@
++<resources>
++    <color name="bmo_card_fill">#EEF0F5</color>
++    <color name="bmo_nav_bg">#FFFFFF</color>
 +</resources>
 diff --git a/application/vlc-android/res/values/bmo_strings.xml b/application/vlc-android/res/values/bmo_strings.xml
 new file mode 100644
-index 0000000..bc0becc
+index 0000000..3968db5
 --- /dev/null
 +++ b/application/vlc-android/res/values/bmo_strings.xml
-@@ -0,0 +1,8 @@
+@@ -0,0 +1,10 @@
 +<resources>
 +    <string name="bmo_lyrics">Lyrics</string>
 +    <string name="bmo_lyrics_loading">Loading lyrics…</string>
@@ -300,12 +346,31 @@ index 0000000..bc0becc
 +    <string name="bmo_continue">Continue watching</string>
 +    <string name="bmo_copied">Lyrics copied</string>
 +    <string name="bmo_recent">Recently played</string>
++    <string name="bmo_left">%1$d min left</string>
++    <string name="bmo_play_all">Play all</string>
 +</resources>
 diff --git a/application/vlc-android/res/values/styles.xml b/application/vlc-android/res/values/styles.xml
-index 5dada5c..a8a7a6e 100644
+index 5dada5c..882d26f 100644
 --- a/application/vlc-android/res/values/styles.xml
 +++ b/application/vlc-android/res/values/styles.xml
-@@ -689,7 +689,7 @@
+@@ -573,8 +573,14 @@
+         <item name="tabRippleColor">?attr/colorPrimary</item>
+         <item name="tabMode">scrollable</item>
+         <item name="tabIndicatorFullWidth">false</item>
+-        <item name="tabIndicator">@drawable/tab_indicator</item>
+-        <item name="tabIndicatorHeight">3dp</item>
++        <item name="tabIndicator">@drawable/bmo_tab_indicator</item>
++        <item name="tabIndicatorHeight">4dp</item>
++        <item name="tabTextAppearance">@style/BmoTabText</item>
++    </style>
++
++    <style name="BmoTabText" parent="TextAppearance.Design.Tab">
++        <item name="textAllCaps">false</item>
++        <item name="android:textSize">15sp</item>
+     </style>
+ 
+     <style name="Result.Title" parent="Base.TextAppearance.AppCompat.Subhead">
+@@ -689,7 +695,7 @@
      </style>
  
      <style name="VLCCardView" parent="@style/Widget.MaterialComponents.CardView">
@@ -373,10 +438,10 @@ index 83fb864..ccb8a02 100644
          val fab = view.rootView.findViewById<FloatingActionButton>(R.id.fab)
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/BmoContinueRow.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoContinueRow.kt
 new file mode 100644
-index 0000000..32d41af
+index 0000000..149d707
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoContinueRow.kt
-@@ -0,0 +1,140 @@
+@@ -0,0 +1,163 @@
 +package org.videolan.vlc.gui.video
 +
 +import android.content.res.ColorStateList
@@ -428,7 +493,20 @@ index 0000000..32d41af
 +        heading.textSize = 16f
 +        heading.setTypeface(null, android.graphics.Typeface.BOLD)
 +        heading.setPadding(dp(16), dp(8), dp(16), dp(6))
-+        box.addView(heading)
++        val head = LinearLayout(ctx)
++        head.orientation = LinearLayout.HORIZONTAL
++        head.addView(heading, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
++        var shownItems: List<MediaWrapper> = emptyList()
++        if (audio) {
++            val playAll = TextView(ctx)
++            playAll.setText(R.string.bmo_play_all)
++            playAll.setTextColor(Color.parseColor("#FF8A3D"))
++            playAll.textSize = 14f
++            playAll.setPadding(dp(12), dp(8), dp(16), dp(6))
++            playAll.setOnClickListener { if (shownItems.isNotEmpty()) org.videolan.vlc.media.MediaUtils.openList(ctx, shownItems, 0) }
++            head.addView(playAll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
++        }
++        box.addView(head)
 +
 +        val list = RecyclerView(ctx)
 +        list.layoutManager = LinearLayoutManager(ctx, LinearLayoutManager.HORIZONTAL, false)
@@ -451,6 +529,7 @@ index 0000000..32d41af
 +                if (items.isEmpty()) {
 +                    box.visibility = View.GONE
 +                } else {
++                    shownItems = items
 +                    list.adapter = RowAdapter(items, audio) { if (audio) org.videolan.vlc.media.MediaUtils.openMedia(ctx, it) else VideoPlayerActivity.start(ctx, it.uri) }
 +                    box.visibility = View.VISIBLE
 +                }
@@ -466,7 +545,7 @@ index 0000000..32d41af
 +        })
 +    }
 +
-+    private class VH(val root: LinearLayout, val img: ImageView, val bar: ProgressBar, val title: TextView) : RecyclerView.ViewHolder(root)
++    private class VH(val root: LinearLayout, val img: ImageView, val bar: ProgressBar, val title: TextView, val left: TextView) : RecyclerView.ViewHolder(root)
 +
 +    private class RowAdapter(val items: List<MediaWrapper>, val audio: Boolean, val onClick: (MediaWrapper) -> Unit) : RecyclerView.Adapter<VH>() {
 +        override fun getItemCount() = items.size
@@ -505,7 +584,12 @@ index 0000000..32d41af
 +            title.gravity = Gravity.START
 +            title.setPadding(0, dp(4), 0, 0)
 +            root.addView(title, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-+            return VH(root, img, bar, title)
++            val left = TextView(c)
++            left.setTextColor(Color.parseColor("#A6ABBB"))
++            left.textSize = 12f
++            left.maxLines = 1
++            if (!audio) root.addView(left, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
++            return VH(root, img, bar, title, left)
 +        }
 +
 +        override fun onBindViewHolder(holder: VH, position: Int) {
@@ -513,6 +597,10 @@ index 0000000..32d41af
 +            holder.title.text = item.title
 +            if (!audio && item.length > 0) holder.bar.progress = (item.displayTime * 1000 / item.length).toInt()
 +            loadImage(holder.img, item, ((if (audio) 120 else 190) * holder.img.resources.displayMetrics.density).toInt())
++            if (!audio && item.length > 0) {
++                val mins = ((item.length - item.displayTime) / 60000).toInt().coerceAtLeast(1)
++                holder.left.text = holder.left.context.getString(R.string.bmo_left, mins)
++            }
 +            holder.root.setOnClickListener { onClick(item) }
 +        }
 +    }
@@ -630,7 +718,7 @@ index 0000000..cb67588
 +    }
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt b/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt
-index 0dafe87..04b2be6 100644
+index 0dafe87..77636e9 100644
 --- a/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt
 @@ -24,7 +24,14 @@ import android.content.Context
@@ -648,7 +736,7 @@ index 0dafe87..04b2be6 100644
  import android.widget.TextView
  import androidx.core.content.ContextCompat
  import org.videolan.tools.KEY_AUDIO_SHOW_CHAPTER_BUTTONS
-@@ -38,6 +45,144 @@ import org.videolan.vlc.util.TextUtils
+@@ -38,6 +45,146 @@ import org.videolan.vlc.util.TextUtils
  
  class CoverMediaSwitcher(context: Context, attrs: AttributeSet) : AudioMediaSwitcher(context, attrs) {
  
@@ -745,6 +833,7 @@ index 0dafe87..04b2be6 100644
 +
 +        fun openLyrics() {
 +            lyricsOpen = true
++            v.keepScreenOn = true
 +            controls?.visibility = View.VISIBLE
 +            coverView.visibility = View.INVISIBLE
 +            scroll.alpha = 0f
@@ -764,6 +853,7 @@ index 0dafe87..04b2be6 100644
 +
 +        fun closeLyrics() {
 +            lyricsOpen = false
++            v.keepScreenOn = false
 +            controls?.visibility = View.GONE
 +            scroll.visibility = View.GONE
 +            coverView.visibility = View.VISIBLE
@@ -793,7 +883,7 @@ index 0dafe87..04b2be6 100644
      override val coverBitmapWidth: Int
          get() = if (width > 0) width else context.resources.displayMetrics.widthPixels
  
-@@ -98,7 +243,13 @@ class CoverMediaSwitcher(context: Context, attrs: AttributeSet) : AudioMediaSwit
+@@ -98,7 +245,13 @@ class CoverMediaSwitcher(context: Context, attrs: AttributeSet) : AudioMediaSwit
              if (Settings.listTitleEllipsize == 4) it.isSelected = true
          }
  
