@@ -486,7 +486,7 @@ index d72478d..b3e4b17 100644
          binding.progressBar.max = progress.length.toInt()
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/BmoContinueRow.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoContinueRow.kt
 new file mode 100644
-index 0000000..b6f63c1
+index 0000000..b8abd4a
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoContinueRow.kt
 @@ -0,0 +1,202 @@
@@ -564,7 +564,7 @@ index 0000000..b6f63c1
 +                if (todo.isNotEmpty()) fragment.viewLifecycleOwner.lifecycleScope.launch {
 +                    android.widget.Toast.makeText(ctx, R.string.bmo_dl_start, android.widget.Toast.LENGTH_SHORT).show()
 +                    var ok = 0
-+                    for (m in todo) if (BmoLyrics.load(ctx, m.title, m.artist, m.length) != null) ok++
++                    for (m in todo) if (BmoLyrics.load(ctx, m.title, m.artistName, m.length) != null) ok++
 +                    android.widget.Toast.makeText(ctx, ctx.getString(R.string.bmo_dl_done, ok, todo.size), android.widget.Toast.LENGTH_LONG).show()
 +                }
 +            }
