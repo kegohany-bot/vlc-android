@@ -258,10 +258,10 @@ index 26a4b2e..44b2626 100644
              app:layout_insetEdge="bottom"
              app:menu="@menu/bottom_navigation" />
 diff --git a/application/vlc-android/res/layout/player_hud.xml b/application/vlc-android/res/layout/player_hud.xml
-index 1ba9c0f..331d524 100644
+index 1ba9c0f..8c1894c 100644
 --- a/application/vlc-android/res/layout/player_hud.xml
 +++ b/application/vlc-android/res/layout/player_hud.xml
-@@ -237,6 +237,88 @@
+@@ -237,6 +237,74 @@
                  vlc:length="@{progress.length}"
                  vlc:time="@{progress.time}" />
  
@@ -318,20 +318,6 @@ index 1ba9c0f..331d524 100644
 +                    android:textSize="13sp"
 +                    android:textStyle="bold" />
 +            <TextView
-+                    android:id="@+id/bmo_night"
-+                    android:layout_width="wrap_content"
-+                    android:layout_height="wrap_content"
-+                    android:layout_marginEnd="8dp"
-+                    android:background="@drawable/bmo_pill"
-+                    android:paddingStart="12dp"
-+                    android:paddingTop="5dp"
-+                    android:paddingEnd="12dp"
-+                    android:paddingBottom="5dp"
-+                    android:text="@string/bmo_night"
-+                    android:textColor="#FF8A3D"
-+                    android:textSize="13sp"
-+                    android:textStyle="bold" />
-+            <TextView
 +                    android:id="@+id/bmo_lock"
 +                    android:layout_width="wrap_content"
 +                    android:layout_height="wrap_content"
@@ -350,7 +336,7 @@ index 1ba9c0f..331d524 100644
  <!--           ⚠️ margin are set in code!!!-->
          <org.videolan.vlc.gui.view.AccessibleSeekBar
                  android:id="@+id/player_overlay_seekbar"
-@@ -418,6 +500,7 @@
+@@ -418,6 +486,7 @@
                      android:id="@+id/player_overlay_play"
                      android:layout_width="wrap_content"
                      android:layout_height="wrap_content"
@@ -639,16 +625,20 @@ index d72478d..79451c7 100644
          binding.timeline.max = progress.length.toInt()
          binding.progressBar.max = progress.length.toInt()
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/helpers/DefaultPlaybackAction.kt b/application/vlc-android/src/org/videolan/vlc/gui/helpers/DefaultPlaybackAction.kt
-index 3b97d00..6beb098 100644
+index 3b97d00..e2bb2cc 100644
 --- a/application/vlc-android/src/org/videolan/vlc/gui/helpers/DefaultPlaybackAction.kt
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/helpers/DefaultPlaybackAction.kt
-@@ -97,7 +97,10 @@ enum class DefaultPlaybackActionMediaType(@StringRes val title: Int, val default
+@@ -97,7 +97,14 @@ enum class DefaultPlaybackActionMediaType(@StringRes val title: Int, val default
       *
       * @param prefs the shared preferences to use
       */
 -    fun getCurrentPlaybackAction(prefs: SharedPreferences) = DefaultPlaybackAction.valueOf(prefs.getString(defaultActionKey, DefaultPlaybackAction.PLAY.name) ?: DefaultPlaybackAction.PLAY.name)
 +    fun getCurrentPlaybackAction(prefs: SharedPreferences): DefaultPlaybackAction {
-+        val fallback = if (this == TRACK) DefaultPlaybackAction.PLAY_ALL.name else DefaultPlaybackAction.PLAY.name
++        if (this == TRACK && !prefs.getBoolean("bmo_track_playall", false)) {
++            // one-time switch: tapping a track plays the whole list starting from it
++            prefs.edit().putString(defaultActionKey, DefaultPlaybackAction.PLAY_ALL.name).putBoolean("bmo_track_playall", true).apply()
++        }
++        val fallback = DefaultPlaybackAction.PLAY.name
 +        return DefaultPlaybackAction.valueOf(prefs.getString(defaultActionKey, fallback) ?: fallback)
 +    }
  
@@ -865,21 +855,17 @@ index 0000000..ff1d3fd
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/BmoPlayerExtras.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoPlayerExtras.kt
 new file mode 100644
-index 0000000..4e78651
+index 0000000..6cc018c
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoPlayerExtras.kt
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,42 @@
 +package org.videolan.vlc.gui.video
 +
-+import android.content.Context
-+import android.graphics.Color
 +import android.view.View
-+import android.view.ViewGroup
-+import android.widget.FrameLayout
 +import android.widget.TextView
 +import org.videolan.vlc.R
 +
-+/** Extra quick actions on the video player HUD: speed cycle, skip intro, screenshot, night filter, lock. */
++/** Extra quick actions on the video player HUD: speed cycle, skip intro, screenshot, lock. */
 +object BmoPlayerExtras {
 +    private val speeds = floatArrayOf(1.0f, 1.25f, 1.5f, 2.0f, 0.75f)
 +
@@ -889,7 +875,6 @@ index 0000000..4e78651
 +        val speed = root.findViewById<TextView?>(R.id.bmo_speed)
 +        val skip = root.findViewById<TextView?>(R.id.bmo_skip)
 +        val shot = root.findViewById<TextView?>(R.id.bmo_shot)
-+        val night = root.findViewById<TextView?>(R.id.bmo_night)
 +        val lock = root.findViewById<TextView?>(R.id.bmo_lock)
 +
 +        speed?.text = label(player.service?.rate ?: 1f)
@@ -914,38 +899,6 @@ index 0000000..4e78651
 +        }
 +        shot?.setOnClickListener { player.takeScreenshot() }
 +        lock?.setOnClickListener { player.toggleLock() }
-+
-+        if (night != null) {
-+            val prefs = player.getSharedPreferences("bmo_player", Context.MODE_PRIVATE)
-+            var level = prefs.getInt("night", 0)
-+            val content = player.findViewById<ViewGroup?>(android.R.id.content)
-+            val overlay = View(player)
-+            overlay.tag = "bmo_night_overlay"
-+            overlay.isClickable = false
-+            overlay.isFocusable = false
-+            overlay.layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-+            if (content != null) {
-+                val old = content.findViewWithTag<View?>("bmo_night_overlay")
-+                if (old != null) content.removeView(old)
-+                content.addView(overlay)
-+            }
-+            fun apply() {
-+                overlay.setBackgroundColor(when (level) {
-+                    1 -> Color.argb(45, 255, 140, 0)
-+                    2 -> Color.argb(95, 255, 120, 0)
-+                    else -> Color.TRANSPARENT
-+                })
-+                overlay.visibility = if (level == 0) View.GONE else View.VISIBLE
-+                night.alpha = if (level == 0) 0.6f else 1f
-+                night.text = night.context.getString(R.string.bmo_night) + (if (level == 0) "" else " $level")
-+            }
-+            apply()
-+            night.setOnClickListener {
-+                level = (level + 1) % 3
-+                prefs.edit().putInt("night", level).apply()
-+                apply()
-+            }
-+        }
 +    }
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/VideoGridFragment.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/VideoGridFragment.kt
