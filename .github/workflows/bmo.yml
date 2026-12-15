@@ -39,13 +39,13 @@ jobs:
               n = re.sub(r'(<string name="[^"]*"[^>]*>)([^<]*)(</string>)', swap, t)
               open(f, 'w', encoding='utf-8').write(n)
           C = R+'/values/colors.xml'
-          for name, val in [('orange500','#FF8A3D'),('orange600','#FF8A3D'),('orange800','#FF8A3D'),
+          for name, val in [('orange50','#EAF6E3'),('orange100','#D3EDC2'),('orange200','#A6D279'),('orange300','#89C44E'),('orange400','#6ABE45'),('orange500','#6ABE45'),('orange600','#5CB544'),('orange700','#41AA43'),('orange800','#41AA43'),('orange900','#34913A'),
                             ('dark_background','#101218'),('onboarding_grey','#101218'),
                             ('grey850','#1B1E28'),('grey875','#171A23')]:
               edit(C, r'(name="%s">)#\w+' % name, r'\g<1>' + val)
           def vector(size, scale, bg):
-              back = '<path android:fillColor="#FF8A3D" android:pathData="M12,2h24q10,0 10,10v24q0,10 -10,10h-24q-10,0 -10,-10v-24q0,-10 10,-10z"/>' if bg else ''
-              return f'''<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="{size}dp" android:height="{size}dp" android:viewportWidth="48" android:viewportHeight="48">{back}<group android:pivotX="24" android:pivotY="24" android:scaleX="{scale}" android:scaleY="{scale}"><path android:fillColor="{'#101218' if bg else '#FF8A3D'}" android:pathData="M18,13L36,24L18,35z"/></group></vector>'''
+              back = '<path android:fillColor="#6ABE45" android:pathData="M12,2h24q10,0 10,10v24q0,10 -10,10h-24q-10,0 -10,-10v-24q0,-10 10,-10z"/>' if bg else ''
+              return f'''<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="{size}dp" android:height="{size}dp" android:viewportWidth="48" android:viewportHeight="48">{back}<group android:pivotX="24" android:pivotY="24" android:scaleX="{scale}" android:scaleY="{scale}"><path android:fillColor="{'#101218' if bg else '#6ABE45'}" android:pathData="M18,13L36,24L18,35z"/></group></vector>'''
           open(R+'/drawable/ic_icon.xml','w').write(vector(48, 1, True))
           open(R+'/drawable/bmo_fg.xml','w').write(vector(108, 0.65, False))
           fg = '@drawable/bmo_fg'
