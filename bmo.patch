@@ -1,34 +1,10 @@
-diff --git a/application/resources/src/main/res/drawable-night/bmo_card.xml b/application/resources/src/main/res/drawable-night/bmo_card.xml
-new file mode 100644
-index 0000000..75814de
---- /dev/null
-+++ b/application/resources/src/main/res/drawable-night/bmo_card.xml
-@@ -0,0 +1 @@
-+<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#1B1E28"/><corners android:radius="14dp"/></shape>
-\ No newline at end of file
-diff --git a/application/resources/src/main/res/drawable-night/bmo_mini_bg.xml b/application/resources/src/main/res/drawable-night/bmo_mini_bg.xml
-new file mode 100644
-index 0000000..153f043
---- /dev/null
-+++ b/application/resources/src/main/res/drawable-night/bmo_mini_bg.xml
-@@ -0,0 +1 @@
-+<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#1B1E28"/><corners android:topLeftRadius="22dp" android:topRightRadius="22dp"/></shape>
-\ No newline at end of file
-diff --git a/application/resources/src/main/res/drawable-night/bmo_onboarding_bg.xml b/application/resources/src/main/res/drawable-night/bmo_onboarding_bg.xml
-new file mode 100644
-index 0000000..27b909b
---- /dev/null
-+++ b/application/resources/src/main/res/drawable-night/bmo_onboarding_bg.xml
-@@ -0,0 +1 @@
-+<shape xmlns:android="http://schemas.android.com/apk/res/android"><gradient android:angle="270" android:startColor="#101218" android:endColor="#12301A"/></shape>
-\ No newline at end of file
 diff --git a/application/resources/src/main/res/drawable/bmo_card.xml b/application/resources/src/main/res/drawable/bmo_card.xml
 new file mode 100644
-index 0000000..e124815
+index 0000000..529c2cc
 --- /dev/null
 +++ b/application/resources/src/main/res/drawable/bmo_card.xml
 @@ -0,0 +1 @@
-+<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#EEF0F5"/><corners android:radius="14dp"/></shape>
++<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="?attr/card_background"/><corners android:radius="14dp"/></shape>
 \ No newline at end of file
 diff --git a/application/resources/src/main/res/drawable/bmo_lang_pill.xml b/application/resources/src/main/res/drawable/bmo_lang_pill.xml
 new file mode 100644
@@ -40,11 +16,11 @@ index 0000000..4e11923
 \ No newline at end of file
 diff --git a/application/resources/src/main/res/drawable/bmo_mini_bg.xml b/application/resources/src/main/res/drawable/bmo_mini_bg.xml
 new file mode 100644
-index 0000000..9d21a54
+index 0000000..7087bff
 --- /dev/null
 +++ b/application/resources/src/main/res/drawable/bmo_mini_bg.xml
 @@ -0,0 +1 @@
-+<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#F4F5F9"/><corners android:topLeftRadius="22dp" android:topRightRadius="22dp"/></shape>
++<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="?attr/card_background"/><corners android:topLeftRadius="22dp" android:topRightRadius="22dp"/></shape>
 \ No newline at end of file
 diff --git a/application/resources/src/main/res/drawable/bmo_nav_item.xml b/application/resources/src/main/res/drawable/bmo_nav_item.xml
 new file mode 100644
@@ -56,11 +32,11 @@ index 0000000..207ec7f
 \ No newline at end of file
 diff --git a/application/resources/src/main/res/drawable/bmo_onboarding_bg.xml b/application/resources/src/main/res/drawable/bmo_onboarding_bg.xml
 new file mode 100644
-index 0000000..ef564ba
+index 0000000..27b909b
 --- /dev/null
 +++ b/application/resources/src/main/res/drawable/bmo_onboarding_bg.xml
 @@ -0,0 +1 @@
-+<shape xmlns:android="http://schemas.android.com/apk/res/android"><gradient android:angle="270" android:startColor="#FFFFFF" android:endColor="#E3F3D9"/></shape>
++<shape xmlns:android="http://schemas.android.com/apk/res/android"><gradient android:angle="270" android:startColor="#101218" android:endColor="#12301A"/></shape>
 \ No newline at end of file
 diff --git a/application/resources/src/main/res/drawable/bmo_pill.xml b/application/resources/src/main/res/drawable/bmo_pill.xml
 new file mode 100644
@@ -187,6 +163,101 @@ index a756eb4..46c7820 100644
 -    </group>
 -</vector>
 +<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48"><path android:fillColor="#6ABE45" android:pathData="M12,2h24q10,0 10,10v24q0,10 -10,10h-24q-10,0 -10,-10v-24q0,-10 10,-10z"/><path android:fillColor="#101218" android:pathData="M18,13L36,24L18,35z"/></vector>
+\ No newline at end of file
+diff --git a/application/resources/src/main/res/drawable/ic_onboarding_no_permission.xml b/application/resources/src/main/res/drawable/ic_onboarding_no_permission.xml
+index 3e4ac13..1613398 100644
+--- a/application/resources/src/main/res/drawable/ic_onboarding_no_permission.xml
++++ b/application/resources/src/main/res/drawable/ic_onboarding_no_permission.xml
+@@ -1,42 +1 @@
+-<!--
+-  ~ *************************************************************************
+-  ~  ic_onboarding_no_permission.xml
+-  ~ **************************************************************************
+-  ~ Copyright © 2021 VLC authors and VideoLAN
+-  ~ Author: Nicolas POMEPUY
+-  ~ This program is free software; you can redistribute it and/or modify
+-  ~ it under the terms of the GNU General Public License as published by
+-  ~ the Free Software Foundation; either version 2 of the License, or
+-  ~ (at your option) any later version.
+-  ~
+-  ~ This program is distributed in the hope that it will be useful,
+-  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+-  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+-  ~ GNU General Public License for more details.
+-  ~
+-  ~ You should have received a copy of the GNU General Public License
+-  ~ along with this program; if not, write to the Free Software
+-  ~ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
+-  ~ ***************************************************************************
+-  ~
+-  ~
+-  -->
+-
+-<vector xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:width="58dp"
+-    android:height="58dp"
+-    android:viewportWidth="58"
+-    android:viewportHeight="58">
+-  <path
+-      android:pathData="M28.8,1.9999C26.0005,2.029 23.1821,4.4539 21.6,9.2002L8.4023,48.8002L3.6,48.8002C1.6056,48.8002 0,50.4058 0,52.4002L0,56.0002L57.6,56.0002L57.6,52.4002C57.6,50.4058 55.9944,48.8002 54,48.8002L49.1977,48.8002L36,9.2002C34.3802,4.3407 31.5995,1.9719 28.8,1.9999Z"
+-      android:strokeWidth="1"
+-      android:fillColor="#FF8800"
+-      android:fillType="nonZero"
+-      android:strokeColor="#00000000"/>
+-  <path
+-      android:pathData="M28.8,45.2002C30.7882,45.2002 32.4,46.812 32.4,48.8002C32.4,50.7884 30.7882,52.4002 28.8,52.4002C26.8118,52.4002 25.2,50.7884 25.2,48.8002C25.2,46.812 26.8118,45.2002 28.8,45.2002ZM28.8,16.4002C30.7882,16.4002 32.4,18.012 32.4,20.0002C32.3976,20.1059 32.3906,20.2115 32.3789,20.3166L32.4,20.3166L30.593,39.9057C30.5934,39.9291 30.5934,39.9525 30.593,39.9759L30.5789,40.0875C30.4348,40.9573 29.6817,41.5947 28.8,41.5932C27.9235,41.5919 27.1754,40.9596 27.0281,40.0956L27.0211,40.0956L27.0071,39.9264L25.2,20.3166L25.214,20.3166C25.2047,20.2114 25.2,20.1058 25.2,20.0002C25.2,18.012 26.8118,16.4002 28.8,16.4002Z"
+-      android:strokeWidth="1"
+-      android:fillColor="#FFFFFF"
+-      android:fillType="nonZero"
+-      android:strokeColor="#00000000"/>
+-</vector>
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="96dp" android:height="96dp" android:viewportWidth="48" android:viewportHeight="48"><path android:fillColor="#6ABE45" android:pathData="M12,2h24q10,0 10,10v24q0,10 -10,10h-24q-10,0 -10,-10v-24q0,-10 10,-10z"/><path android:fillColor="#101218" android:pathData="M18,13L36,24L18,35z"/></vector>
+\ No newline at end of file
+diff --git a/application/resources/src/main/res/drawable/ic_onboarding_notification.xml b/application/resources/src/main/res/drawable/ic_onboarding_notification.xml
+index 59c819c..1613398 100644
+--- a/application/resources/src/main/res/drawable/ic_onboarding_notification.xml
++++ b/application/resources/src/main/res/drawable/ic_onboarding_notification.xml
+@@ -1,18 +1 @@
+-<vector xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:width="64dp"
+-    android:height="64dp"
+-    android:viewportWidth="64"
+-    android:viewportHeight="64">
+-  <path
+-      android:pathData="m19.449,7.621 l-2.898,8.689c2.483,1.862 4.798,2.793 7.449,2.793 2.652,0 4.966,-0.931 7.449,-2.793L28.551,7.621c-3.431,1.81 -5.791,1.655 -9.102,0zM13.242,26.242 L11.586,31.207c0,0 -0.552,1.655 -0.828,2.482 -0.414,1.241 -0.624,1.872 0,2.482 3.333,3.262 8.575,4.551 13.242,4.553 0.099,0 0.199,-0.005 0.299,-0.006a20,20 0,0 1,6.379 -11.609c-2.132,0.964 -4.361,1.27 -6.678,1.27 -3.842,0 -7.447,-0.826 -10.758,-4.137zM34.758,26.242c-0.062,0.062 -0.124,0.116 -0.186,0.176a20,20 0,0 1,0.207 -0.113z"
+-      android:strokeWidth="1"
+-      android:fillColor="#ffffff"/>
+-  <path
+-      android:pathData="m24,1c-1.034,0 -1.713,0.46 -2.275,1.035 -0.778,0.795 -1.449,3.104 -1.449,3.104l-0.826,2.482c3.31,1.655 5.67,1.81 9.102,0L27.725,5.139c0,0 -0.671,-2.309 -1.449,-3.104C25.713,1.46 25.034,1 24,1ZM16.551,16.311 L13.242,26.242C16.553,29.553 20.158,30.379 24,30.379c2.317,0 4.546,-0.305 6.678,-1.27a20,20 0,0 1,3.895 -2.691c0.062,-0.06 0.124,-0.114 0.186,-0.176L31.449,16.311C28.966,18.173 26.652,19.104 24,19.104c-2.652,0 -4.966,-0.931 -7.449,-2.793zM8.068,31.207c-1.1,0 -2.143,0.962 -2.482,2.068L1.965,45.689C1.481,47.348 1.656,49 3.932,49L24,49 24.672,49A20,20 0,0 1,24 44,20 20,0 0,1 24.299,40.715c-0.099,0.001 -0.2,0.01 -0.299,0.01 -4.667,-0.002 -9.909,-1.291 -13.242,-4.553 -0.624,-0.611 -0.414,-1.241 0,-2.482 0.276,-0.828 0.828,-2.482 0.828,-2.482z"
+-      android:strokeWidth="1"
+-      android:fillColor="#ff8800"/>
+-  <path
+-      android:pathData="m43.997,31.083c-1.383,0 -2.484,1.117 -2.484,2.5v1.133c-4.783,1.133 -7.5,5.401 -7.5,10.534v8.333l-2.166,2.148c-1.05,1.05 -0.316,2.852 1.167,2.852h21.95c1.483,0 2.233,-1.802 1.183,-2.852l-2.134,-2.148v-8.333c0,-5.117 -2.733,-9.401 -7.5,-10.534v-1.133c0,-1.383 -1.133,-2.5 -2.516,-2.5zM34.194,31.93c-0.419,-0.006 -0.839,0.144 -1.164,0.452 -2.85,2.6 -4.818,6.134 -5.451,10.101 -0.15,1.017 0.633,1.934 1.667,1.934 0.8,0 1.501,-0.583 1.634,-1.383 0.5,-3.233 2.099,-6.117 4.416,-8.234 0.7,-0.633 0.717,-1.716 0.05,-2.383 -0.317,-0.317 -0.734,-0.48 -1.152,-0.487zM53.835,31.93c-0.421,0.006 -0.837,0.17 -1.154,0.487 -0.667,0.667 -0.633,1.733 0.05,2.367 2.3,2.117 3.916,4.999 4.416,8.232 0.117,0.8 0.817,1.383 1.634,1.383 1.017,0 1.815,-0.917 1.649,-1.934 -0.633,-3.95 -2.583,-7.466 -5.417,-10.083 -0.333,-0.308 -0.758,-0.459 -1.178,-0.452zM44.014,37.752c3.693,0 6.667,2.973 6.667,6.667L50.68,55.252L37.347,55.252L37.347,44.418c0,-3.693 2.973,-6.667 6.667,-6.667zM40.664,60.25c0,1.833 1.483,3.333 3.333,3.333 1.833,0 3.333,-1.5 3.333,-3.333z"
+-      android:strokeWidth="2"
+-      android:fillColor="#ffffff"/>
+-</vector>
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="96dp" android:height="96dp" android:viewportWidth="48" android:viewportHeight="48"><path android:fillColor="#6ABE45" android:pathData="M12,2h24q10,0 10,10v24q0,10 -10,10h-24q-10,0 -10,-10v-24q0,-10 10,-10z"/><path android:fillColor="#101218" android:pathData="M18,13L36,24L18,35z"/></vector>
+\ No newline at end of file
+diff --git a/application/resources/src/main/res/drawable/ic_onboarding_scan.xml b/application/resources/src/main/res/drawable/ic_onboarding_scan.xml
+index fec8c94..1613398 100644
+--- a/application/resources/src/main/res/drawable/ic_onboarding_scan.xml
++++ b/application/resources/src/main/res/drawable/ic_onboarding_scan.xml
+@@ -1,14 +1 @@
+-<vector xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:width="64dp"
+-    android:height="64dp"
+-    android:viewportWidth="64"
+-    android:viewportHeight="64">
+-  <path
+-      android:pathData="M19.449,7.621L16.551,16.311C19.034,18.173 21.348,19.104 24,19.104C26.652,19.104 28.966,18.173 31.449,16.311L28.551,7.621C25.12,9.431 22.76,9.276 19.449,7.621zM13.242,26.242L11.586,31.207C11.586,31.207 11.034,32.862 10.758,33.689C10.344,34.931 10.134,35.561 10.758,36.172C14.091,39.434 19.333,40.723 24,40.725C24.099,40.725 24.199,40.72 24.299,40.719A20,20 0,0 1,30.678 29.109C28.546,30.074 26.316,30.379 24,30.379C20.158,30.379 16.553,29.553 13.242,26.242zM34.758,26.242C34.696,26.304 34.634,26.358 34.572,26.418A20,20 0,0 1,34.779 26.305L34.758,26.242zM44.186,30.662C43.67,30.655 43.146,30.678 42.617,30.732C36.501,31.349 31.467,36.317 30.783,42.434C29.867,50.517 36.117,57.334 44,57.334C49.317,57.334 53.884,54.216 56.018,49.732C56.551,48.616 55.751,47.334 54.518,47.334C53.901,47.334 53.317,47.667 53.051,48.217C51.167,52.267 46.65,54.832 41.717,53.732C38.017,52.916 35.033,49.899 34.25,46.199C32.85,39.733 37.767,34 44,34C46.767,34 49.233,35.15 51.033,36.967L48.518,39.482C47.468,40.532 48.2,42.334 49.684,42.334L55.666,42.334C56.583,42.334 57.334,41.583 57.334,40.666L57.334,34.684C57.334,33.2 55.532,32.45 54.482,33.5L53.416,34.584C51.039,32.207 47.796,30.709 44.186,30.662z"
+-      android:strokeWidth="1"
+-      android:fillColor="#ffffff"/>
+-  <path
+-      android:pathData="m24,1c-1.034,0 -1.713,0.46 -2.275,1.035 -0.778,0.795 -1.449,3.104 -1.449,3.104l-0.826,2.482c3.31,1.655 5.67,1.81 9.102,0L27.725,5.139c0,0 -0.671,-2.309 -1.449,-3.104C25.713,1.46 25.034,1 24,1ZM16.551,16.311 L13.242,26.242c3.31,3.31 6.915,4.137 10.758,4.137 2.317,0 4.546,-0.305 6.678,-1.27a20,20 0,0 1,3.895 -2.691c0.062,-0.06 0.124,-0.114 0.186,-0.176L31.449,16.311C28.966,18.173 26.652,19.104 24,19.104c-2.652,0 -4.966,-0.931 -7.449,-2.793zM8.068,31.207c-1.1,0 -2.143,0.962 -2.482,2.068L1.965,45.689C1.481,47.348 1.656,49 3.932,49L24,49 24.672,49A20,20 0,0 1,24 44,20 20,0 0,1 24.299,40.715c-0.099,0.001 -0.2,0.01 -0.299,0.01 -4.667,-0.002 -9.909,-1.291 -13.242,-4.553 -0.624,-0.611 -0.414,-1.241 0,-2.482 0.276,-0.828 0.828,-2.482 0.828,-2.482z"
+-      android:strokeWidth="1"
+-      android:fillColor="#ff8800"/>
+-</vector>
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="96dp" android:height="96dp" android:viewportWidth="48" android:viewportHeight="48"><path android:fillColor="#6ABE45" android:pathData="M12,2h24q10,0 10,10v24q0,10 -10,10h-24q-10,0 -10,-10v-24q0,-10 10,-10z"/><path android:fillColor="#101218" android:pathData="M18,13L36,24L18,35z"/></vector>
 \ No newline at end of file
 diff --git a/application/resources/src/main/res/drawable/ic_renderer_background_cone.xml b/application/resources/src/main/res/drawable/ic_renderer_background_cone.xml
 index 27f8779..46c7820 100644
@@ -335,14 +406,14 @@ index 15eb5a1..153a53b 100644
              android:id="@+id/browser_container"
              android:contentDescription="@{TalkbackUtil.INSTANCE.getDir(context, item, favorite)}"
 diff --git a/application/vlc-android/res/layout/card_browser_item.xml b/application/vlc-android/res/layout/card_browser_item.xml
-index 441ac93..1d2a85e 100644
+index 441ac93..a3049a6 100644
 --- a/application/vlc-android/res/layout/card_browser_item.xml
 +++ b/application/vlc-android/res/layout/card_browser_item.xml
 @@ -92,6 +92,8 @@
              android:layout_height="wrap_content"
              android:id="@+id/browser_container"
              style="@style/VLCCardView.NoShadow"
-+            app:cardBackgroundColor="@color/bmo_card_fill"
++            app:cardBackgroundColor="?attr/card_background"
 +            app:strokeWidth="0dp"
              android:contentDescription="@{TalkbackUtil.INSTANCE.getDir(context, item, favorite)}"
              app:mediaContentDescription="@{item}"
@@ -416,15 +487,12 @@ index 348a805..f451323 100644
  
  
 diff --git a/application/vlc-android/res/layout/main.xml b/application/vlc-android/res/layout/main.xml
-index 26a4b2e..44b2626 100644
+index 26a4b2e..efadc0e 100644
 --- a/application/vlc-android/res/layout/main.xml
 +++ b/application/vlc-android/res/layout/main.xml
-@@ -67,12 +67,13 @@
-             android:layout_width="match_parent"
-             android:layout_height="wrap_content"
+@@ -69,10 +69,11 @@
              android:layout_gravity="bottom"
--            android:background="?attr/bottom_navigation_background"
-+            android:background="@color/bmo_nav_bg"
+             android:background="?attr/bottom_navigation_background"
              app:elevation="16dp"
 +            app:itemBackground="@drawable/bmo_nav_item"
              app:itemIconTint="@color/bottom_navigation_selector"
@@ -469,122 +537,83 @@ index 4b4d6f5..837b00d 100644
              android:textAppearance="@style/VLC.Onboarding.Text"
              app:layout_constraintEnd_toEndOf="parent"
 diff --git a/application/vlc-android/res/layout/player_hud.xml b/application/vlc-android/res/layout/player_hud.xml
-index 1ba9c0f..305c494 100644
+index 1ba9c0f..26894c9 100644
 --- a/application/vlc-android/res/layout/player_hud.xml
 +++ b/application/vlc-android/res/layout/player_hud.xml
-@@ -237,6 +237,111 @@
+@@ -237,6 +237,7 @@
                  vlc:length="@{progress.length}"
                  vlc:time="@{progress.time}" />
  
-+        <HorizontalScrollView
-+                android:id="@+id/bmo_scroll"
-+                android:layout_width="0dp"
-+                android:layout_height="wrap_content"
-+                android:layout_marginStart="24dp"
-+                android:layout_marginEnd="24dp"
-+                android:layout_marginBottom="2dp"
-+                android:scrollbars="none"
-+                vlc:layout_constraintBottom_toTopOf="@+id/player_overlay_time"
-+                vlc:layout_constraintEnd_toEndOf="parent"
-+                vlc:layout_constraintStart_toStartOf="parent">
-+
-+        <LinearLayout
-+                android:id="@+id/bmo_chips"
-+                android:layout_width="wrap_content"
-+                android:layout_height="wrap_content"
-+                android:orientation="horizontal">
-+
-+            <TextView
-+                    android:id="@+id/bmo_speed"
-+                    android:layout_width="wrap_content"
-+                    android:layout_height="wrap_content"
-+                    android:layout_marginEnd="8dp"
-+                    android:background="@drawable/bmo_pill"
-+                    android:paddingStart="12dp"
-+                    android:paddingTop="5dp"
-+                    android:paddingEnd="12dp"
-+                    android:paddingBottom="5dp"
-+                    android:text="1x"
-+                    android:textColor="#6ABE45"
-+                    android:textSize="13sp"
-+                    android:textStyle="bold" />
-+            <TextView
-+                    android:id="@+id/bmo_skip"
-+                    android:layout_width="wrap_content"
-+                    android:layout_height="wrap_content"
-+                    android:layout_marginEnd="8dp"
-+                    android:background="@drawable/bmo_pill"
-+                    android:paddingStart="12dp"
-+                    android:paddingTop="5dp"
-+                    android:paddingEnd="12dp"
-+                    android:paddingBottom="5dp"
-+                    android:text="+85s"
-+                    android:textColor="#6ABE45"
-+                    android:textSize="13sp"
-+                    android:textStyle="bold" />
-+            <TextView
-+                    android:id="@+id/bmo_shot"
-+                    android:layout_width="wrap_content"
-+                    android:layout_height="wrap_content"
-+                    android:layout_marginEnd="8dp"
-+                    android:background="@drawable/bmo_pill"
-+                    android:paddingStart="12dp"
-+                    android:paddingTop="5dp"
-+                    android:paddingEnd="12dp"
-+                    android:paddingBottom="5dp"
-+                    android:text="@string/bmo_shot"
-+                    android:textColor="#6ABE45"
-+                    android:textSize="13sp"
-+                    android:textStyle="bold" />
-+            <TextView
-+                    android:id="@+id/bmo_lock"
-+                    android:layout_width="wrap_content"
-+                    android:layout_height="wrap_content"
-+                    android:layout_marginEnd="8dp"
-+                    android:background="@drawable/bmo_pill"
-+                    android:paddingStart="12dp"
-+                    android:paddingTop="5dp"
-+                    android:paddingEnd="12dp"
-+                    android:paddingBottom="5dp"
-+                    android:text="@string/bmo_lock"
-+                    android:textColor="#6ABE45"
-+                    android:textSize="13sp"
-+                    android:textStyle="bold" />
-+            <TextView
-+                    android:id="@+id/bmo_subs"
-+                    android:layout_width="wrap_content"
-+                    android:layout_height="wrap_content"
-+                    android:layout_marginEnd="8dp"
-+                    android:background="@drawable/bmo_pill"
-+                    android:paddingStart="12dp"
-+                    android:paddingTop="5dp"
-+                    android:paddingEnd="12dp"
-+                    android:paddingBottom="5dp"
-+                    android:text="@string/bmo_subs"
-+                    android:textColor="#6ABE45"
-+                    android:textSize="13sp"
-+                    android:textStyle="bold" />
-+            <TextView
-+                    android:id="@+id/bmo_mark"
-+                    android:layout_width="wrap_content"
-+                    android:layout_height="wrap_content"
-+                    android:layout_marginEnd="8dp"
-+                    android:background="@drawable/bmo_pill"
-+                    android:paddingStart="12dp"
-+                    android:paddingTop="5dp"
-+                    android:paddingEnd="12dp"
-+                    android:paddingBottom="5dp"
-+                    android:text="@string/bmo_mark"
-+                    android:textColor="#6ABE45"
-+                    android:textSize="13sp"
-+                    android:textStyle="bold" />
-+        </LinearLayout>
-+        </HorizontalScrollView>
 +
  <!--           ⚠️ margin are set in code!!!-->
          <org.videolan.vlc.gui.view.AccessibleSeekBar
                  android:id="@+id/player_overlay_seekbar"
-@@ -418,6 +523,7 @@
+@@ -351,14 +352,62 @@
+                     vlc:layout_constraintTop_toTopOf="@+id/player_overlay_play"
+                     vlc:srcCompat="@drawable/ic_player_rotate" />
+ 
+-            <Space
++            <LinearLayout
+                     android:id="@+id/player_space_left"
+                     android:layout_width="0dp"
+                     android:layout_height="wrap_content"
++                    android:gravity="center"
++                    android:orientation="horizontal"
+                     vlc:layout_constraintBottom_toBottomOf="@+id/playlist_previous"
+                     vlc:layout_constraintEnd_toStartOf="@+id/playlist_previous"
+                     vlc:layout_constraintStart_toEndOf="@+id/orientation_toggle"
+-                    vlc:layout_constraintTop_toTopOf="@+id/playlist_previous" />
++                    vlc:layout_constraintTop_toTopOf="@+id/playlist_previous">
++                <TextView
++                        android:id="@+id/bmo_speed"
++                        android:layout_width="wrap_content"
++                        android:layout_height="wrap_content"
++                        android:layout_marginStart="3dp"
++                        android:layout_marginEnd="3dp"
++                        android:background="@drawable/bmo_pill"
++                        android:paddingStart="9dp"
++                        android:paddingTop="4dp"
++                        android:paddingEnd="9dp"
++                        android:paddingBottom="4dp"
++                        android:text="1x"
++                        android:textColor="#6ABE45"
++                        android:textSize="12sp"
++                        android:textStyle="bold" />
++                <TextView
++                        android:id="@+id/bmo_skip"
++                        android:layout_width="wrap_content"
++                        android:layout_height="wrap_content"
++                        android:layout_marginStart="3dp"
++                        android:layout_marginEnd="3dp"
++                        android:background="@drawable/bmo_pill"
++                        android:paddingStart="9dp"
++                        android:paddingTop="4dp"
++                        android:paddingEnd="9dp"
++                        android:paddingBottom="4dp"
++                        android:text="+85s"
++                        android:textColor="#6ABE45"
++                        android:textSize="12sp"
++                        android:textStyle="bold" />
++                <TextView
++                        android:id="@+id/bmo_mark"
++                        android:layout_width="wrap_content"
++                        android:layout_height="wrap_content"
++                        android:layout_marginStart="3dp"
++                        android:layout_marginEnd="3dp"
++                        android:background="@drawable/bmo_pill"
++                        android:paddingStart="9dp"
++                        android:paddingTop="4dp"
++                        android:paddingEnd="9dp"
++                        android:paddingBottom="4dp"
++                        android:text="@string/bmo_mark"
++                        android:textColor="#6ABE45"
++                        android:textSize="12sp"
++                        android:textStyle="bold" />
++            </LinearLayout>
+ 
+             <ImageView
+                     android:id="@+id/playlist_previous"
+@@ -418,6 +467,7 @@
                      android:id="@+id/player_overlay_play"
                      android:layout_width="wrap_content"
                      android:layout_height="wrap_content"
@@ -592,6 +621,56 @@ index 1ba9c0f..305c494 100644
                      android:background="?attr/selectableItemBackgroundBorderless"
                      android:clickable="true"
                      android:contentDescription="@string/play"
+@@ -486,14 +536,47 @@
+                     vlc:layout_constraintTop_toTopOf="@+id/player_overlay_play"
+                     vlc:srcCompat="@drawable/ic_player_next" />
+ 
+-            <Space
++            <LinearLayout
+                     android:id="@+id/player_space_right"
+                     android:layout_width="0dp"
+                     android:layout_height="wrap_content"
++                    android:gravity="center"
++                    android:orientation="horizontal"
+                     vlc:layout_constraintBottom_toBottomOf="@+id/playlist_next"
+                     vlc:layout_constraintEnd_toStartOf="@+id/player_resize"
+                     vlc:layout_constraintStart_toEndOf="@+id/playlist_next"
+-                    vlc:layout_constraintTop_toTopOf="@+id/playlist_next" />
++                    vlc:layout_constraintTop_toTopOf="@+id/playlist_next">
++                <TextView
++                        android:id="@+id/bmo_shot"
++                        android:layout_width="wrap_content"
++                        android:layout_height="wrap_content"
++                        android:layout_marginStart="3dp"
++                        android:layout_marginEnd="3dp"
++                        android:background="@drawable/bmo_pill"
++                        android:paddingStart="9dp"
++                        android:paddingTop="4dp"
++                        android:paddingEnd="9dp"
++                        android:paddingBottom="4dp"
++                        android:text="@string/bmo_shot"
++                        android:textColor="#6ABE45"
++                        android:textSize="12sp"
++                        android:textStyle="bold" />
++                <TextView
++                        android:id="@+id/bmo_lock"
++                        android:layout_width="wrap_content"
++                        android:layout_height="wrap_content"
++                        android:layout_marginStart="3dp"
++                        android:layout_marginEnd="3dp"
++                        android:background="@drawable/bmo_pill"
++                        android:paddingStart="9dp"
++                        android:paddingTop="4dp"
++                        android:paddingEnd="9dp"
++                        android:paddingBottom="4dp"
++                        android:text="@string/bmo_lock"
++                        android:textColor="#6ABE45"
++                        android:textSize="12sp"
++                        android:textStyle="bold" />
++            </LinearLayout>
+ 
+             <ImageView
+                     android:id="@+id/player_resize"
 diff --git a/application/vlc-android/res/layout/toolbar.xml b/application/vlc-android/res/layout/toolbar.xml
 index a5203a4..54e24b8 100644
 --- a/application/vlc-android/res/layout/toolbar.xml
@@ -698,26 +777,6 @@ index 0000000..d7e70f1
 +    <string name="bmo_welcome_sub">مشغّلك الشخصي للفيديو والموسيقى</string>
 +    <string name="bmo_subs">ترجمة</string>
 +    <string name="bmo_mark">علامة</string>
-+</resources>
-diff --git a/application/vlc-android/res/values-night/bmo_colors.xml b/application/vlc-android/res/values-night/bmo_colors.xml
-new file mode 100644
-index 0000000..33ce7e9
---- /dev/null
-+++ b/application/vlc-android/res/values-night/bmo_colors.xml
-@@ -0,0 +1,4 @@
-+<resources>
-+    <color name="bmo_card_fill">#1B1E28</color>
-+    <color name="bmo_nav_bg">#0C0E13</color>
-+</resources>
-diff --git a/application/vlc-android/res/values/bmo_colors.xml b/application/vlc-android/res/values/bmo_colors.xml
-new file mode 100644
-index 0000000..c63f1b5
---- /dev/null
-+++ b/application/vlc-android/res/values/bmo_colors.xml
-@@ -0,0 +1,4 @@
-+<resources>
-+    <color name="bmo_card_fill">#EEF0F5</color>
-+    <color name="bmo_nav_bg">#FFFFFF</color>
 +</resources>
 diff --git a/application/vlc-android/res/values/bmo_strings.xml b/application/vlc-android/res/values/bmo_strings.xml
 new file mode 100644
@@ -901,6 +960,23 @@ index 3b97d00..ab50f8c 100644
      fun saveCurrentPlaybackAction(prefs: SharedPreferences, value: DefaultPlaybackAction) = prefs.putSingle(defaultActionKey, value.name)
  }
 \ No newline at end of file
+diff --git a/application/vlc-android/src/org/videolan/vlc/gui/helpers/UiTools.kt b/application/vlc-android/src/org/videolan/vlc/gui/helpers/UiTools.kt
+index 8a3d0db..4e05b99 100644
+--- a/application/vlc-android/src/org/videolan/vlc/gui/helpers/UiTools.kt
++++ b/application/vlc-android/src/org/videolan/vlc/gui/helpers/UiTools.kt
+@@ -1085,7 +1085,11 @@ fun BaseActivity.applyTheme() {
+         return
+     }
+ 
+-    val string = settings.getString(KEY_APP_THEME, "-1")
++    var string = settings.getString(KEY_APP_THEME, "-1")
++    if (!settings.getBoolean("bmo_dark_forced", false)) {
++        settings.edit().putString(KEY_APP_THEME, "2").putBoolean("bmo_dark_forced", true).apply()
++        string = "2"
++    }
+     when (string) {
+         "1" -> {
+             window.setBackgroundDrawable(ContextCompat.getColor(this, R.color.white).toDrawable())
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/onboarding/OnboardingActivity.kt b/application/vlc-android/src/org/videolan/vlc/gui/onboarding/OnboardingActivity.kt
 index d91b75c..f42a059 100644
 --- a/application/vlc-android/src/org/videolan/vlc/gui/onboarding/OnboardingActivity.kt
@@ -1129,10 +1205,10 @@ index 0000000..0c40ffd
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/BmoPlayerExtras.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoPlayerExtras.kt
 new file mode 100644
-index 0000000..1d7ce5a
+index 0000000..cad7295
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoPlayerExtras.kt
-@@ -0,0 +1,47 @@
+@@ -0,0 +1,49 @@
 +package org.videolan.vlc.gui.video
 +
 +import android.view.View
@@ -1174,9 +1250,11 @@ index 0000000..1d7ce5a
 +        shot?.setOnClickListener { player.takeScreenshot() }
 +        lock?.setOnClickListener { player.toggleLock() }
 +        root.findViewById<TextView?>(R.id.bmo_mark)?.setOnClickListener { player.bookmark() }
-+        root.findViewById<TextView?>(R.id.bmo_subs)?.setOnClickListener {
-+            val mw = player.service?.currentMediaWrapper ?: return@setOnClickListener
++        // long-press on the player's subtitle button: open the online subtitle search directly
++        root.findViewById<View?>(R.id.player_overlay_tracks)?.setOnLongClickListener {
++            val mw = player.service?.currentMediaWrapper ?: return@setOnLongClickListener true
 +            org.videolan.vlc.media.MediaUtils.showSubtitleDownloaderDialogFragment(player, mw.uri, mw.title)
++            true
 +        }
 +    }
 +}
