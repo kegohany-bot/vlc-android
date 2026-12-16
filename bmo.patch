@@ -419,7 +419,7 @@ index 441ac93..a3049a6 100644
              app:mediaContentDescription="@{item}"
              android:longClickable="@{hasContextMenu || item.getItemType() == MediaLibraryItem.TYPE_STORAGE}"
 diff --git a/application/vlc-android/res/layout/cover_media_switcher_item.xml b/application/vlc-android/res/layout/cover_media_switcher_item.xml
-index 348a805..f451323 100644
+index 348a805..eeb075e 100644
 --- a/application/vlc-android/res/layout/cover_media_switcher_item.xml
 +++ b/application/vlc-android/res/layout/cover_media_switcher_item.xml
 @@ -57,6 +57,63 @@
@@ -431,7 +431,7 @@ index 348a805..f451323 100644
 +                    android:id="@+id/lyrics_scroll"
 +                    android:layout_width="match_parent"
 +                    android:layout_height="match_parent"
-+                    android:background="#E6101218"
++                    android:background="#AA101218"
 +                    android:fadingEdgeLength="56dp"
 +                    android:fillViewport="true"
 +                    android:requiresFadingEdge="vertical"
@@ -751,10 +751,10 @@ index f8827bd..a65cb67 100644
 \ No newline at end of file
 diff --git a/application/vlc-android/res/values-ar/bmo_strings.xml b/application/vlc-android/res/values-ar/bmo_strings.xml
 new file mode 100644
-index 0000000..d7e70f1
+index 0000000..3c7a1f4
 --- /dev/null
 +++ b/application/vlc-android/res/values-ar/bmo_strings.xml
-@@ -0,0 +1,23 @@
+@@ -0,0 +1,29 @@
 +<resources>
 +    <string name="bmo_lyrics">كلمات</string>
 +    <string name="bmo_lyrics_loading">جاري تحميل الكلمات…</string>
@@ -777,13 +777,19 @@ index 0000000..d7e70f1
 +    <string name="bmo_welcome_sub">مشغّلك الشخصي للفيديو والموسيقى</string>
 +    <string name="bmo_subs">ترجمة</string>
 +    <string name="bmo_mark">علامة</string>
++    <string name="bmo_stats">إحصائيات</string>
++    <string name="bmo_stats_songs">أكتر الأغاني تشغيلاً</string>
++    <string name="bmo_stats_videos">أكتر الفيديوهات تشغيلاً</string>
++    <string name="bmo_stats_time">إجمالي وقت التشغيل</string>
++    <string name="bmo_stats_none">لسه مفيش تشغيل</string>
++    <string name="bmo_shuffle">خلط</string>
 +</resources>
 diff --git a/application/vlc-android/res/values/bmo_strings.xml b/application/vlc-android/res/values/bmo_strings.xml
 new file mode 100644
-index 0000000..df2d0f5
+index 0000000..4183e1d
 --- /dev/null
 +++ b/application/vlc-android/res/values/bmo_strings.xml
-@@ -0,0 +1,23 @@
+@@ -0,0 +1,29 @@
 +<resources>
 +    <string name="bmo_lyrics">Lyrics</string>
 +    <string name="bmo_lyrics_loading">Loading lyrics…</string>
@@ -806,6 +812,12 @@ index 0000000..df2d0f5
 +    <string name="bmo_welcome_sub">Your personal player for video and music</string>
 +    <string name="bmo_subs">Subs</string>
 +    <string name="bmo_mark">Mark</string>
++    <string name="bmo_stats">Stats</string>
++    <string name="bmo_stats_songs">Top songs</string>
++    <string name="bmo_stats_videos">Top videos</string>
++    <string name="bmo_stats_time">Total play time</string>
++    <string name="bmo_stats_none">Nothing played yet</string>
++    <string name="bmo_shuffle">Shuffle</string>
 +</resources>
 diff --git a/application/vlc-android/res/values/styles.xml b/application/vlc-android/res/values/styles.xml
 index 5dada5c..882d26f 100644
@@ -895,7 +907,7 @@ index 83fb864..ccb8a02 100644
          val coordinator = view.rootView.findViewById<CoordinatorLayout>(R.id.coordinator)
          val fab = view.rootView.findViewById<FloatingActionButton>(R.id.fab)
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlayer.kt b/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlayer.kt
-index d72478d..79451c7 100644
+index d72478d..5f90ad8 100644
 --- a/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlayer.kt
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlayer.kt
 @@ -180,6 +180,8 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
@@ -916,7 +928,7 @@ index d72478d..79451c7 100644
          binding.songSubtitle?.text = if (!chapter.isNullOrEmpty()) TextUtils.separatedString(playlistModel.title, playlistModel.artist) else TextUtils.separatedString(playlistModel.artist, playlistModel.album)
          binding.songTitle?.isSelected = true
          binding.songSubtitle?.isSelected = true
-@@ -629,6 +631,22 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
+@@ -629,6 +631,23 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
       */
      private fun updateProgress(progress: PlaybackProgress) {
          if (playlistModel.currentMediaPosition == -1) return
@@ -926,7 +938,8 @@ index d72478d..79451c7 100644
 +            val appCtx = requireContext().applicationContext
 +            val bmoArtist = playlistModel.artist
 +            val bmoLen = progress.length
-+            viewLifecycleOwner.lifecycleScope.launch { org.videolan.vlc.gui.view.BmoLyrics.load(appCtx, bmoTitle, bmoArtist, bmoLen) }
++            val bmoMetered = try { (appCtx.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager).isActiveNetworkMetered } catch (e: Exception) { false }
++            viewLifecycleOwner.lifecycleScope.launch { org.videolan.vlc.gui.view.BmoLyrics.load(appCtx, bmoTitle, bmoArtist, bmoLen, !bmoMetered) }
 +        }
 +        val bmoLine = org.videolan.vlc.gui.view.BmoLyrics.lineAt(playlistModel.title, progress.time)
 +        if (bmoLine != null) {
@@ -939,6 +952,23 @@ index d72478d..79451c7 100644
          binding.length.text = if (showRemainingTime) Tools.millisToString(progress.time - progress.length) else progress.lengthText
          binding.timeline.max = progress.length.toInt()
          binding.progressBar.max = progress.length.toInt()
+diff --git a/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlayerAnimator.kt b/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlayerAnimator.kt
+index 8dacd54..ba5df8a 100644
+--- a/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlayerAnimator.kt
++++ b/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlayerAnimator.kt
+@@ -242,7 +242,11 @@ internal class AudioPlayerAnimator : IAudioPlayerAnimator, LifecycleObserver {
+                 val cover = withContext(Dispatchers.IO) { AudioUtil.readCoverBitmap(Uri.decode(mw.artworkMrl), width) }
+                 if (cover == null) setDefaultBackground()
+                 else {
+-                    UiTools.blurView(binding.backgroundView, cover, 15F, UiTools.getColorFromAttribute(activity, R.attr.audio_player_background_tint))
++                    val bmoTint = withContext(Dispatchers.Default) {
++                        val pal = androidx.palette.graphics.Palette.from(cover).generate()
++                        androidx.core.graphics.ColorUtils.setAlphaComponent(pal.getDarkVibrantColor(pal.getDarkMutedColor(android.graphics.Color.parseColor("#101218"))), 205)
++                    }
++                    UiTools.blurView(binding.backgroundView, cover, 15F, bmoTint)
+                     binding.backgroundView.setVisible()
+                 }
+             }
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/helpers/DefaultPlaybackAction.kt b/application/vlc-android/src/org/videolan/vlc/gui/helpers/DefaultPlaybackAction.kt
 index 3b97d00..ab50f8c 100644
 --- a/application/vlc-android/src/org/videolan/vlc/gui/helpers/DefaultPlaybackAction.kt
@@ -997,10 +1027,10 @@ index d91b75c..f42a059 100644
  }
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/BmoContinueRow.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoContinueRow.kt
 new file mode 100644
-index 0000000..0c40ffd
+index 0000000..fa9bdac
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoContinueRow.kt
-@@ -0,0 +1,202 @@
+@@ -0,0 +1,216 @@
 +package org.videolan.vlc.gui.video
 +
 +import android.content.res.ColorStateList
@@ -1079,9 +1109,23 @@ index 0000000..0c40ffd
 +                    android.widget.Toast.makeText(ctx, ctx.getString(R.string.bmo_dl_done, ok, todo.size), android.widget.Toast.LENGTH_LONG).show()
 +                }
 +            }
++            val shuffle = TextView(ctx)
++            shuffle.setText(R.string.bmo_shuffle)
++            shuffle.setTextColor(Color.parseColor("#6ABE45"))
++            shuffle.textSize = 14f
++            shuffle.setPadding(dp(12), dp(8), dp(4), dp(6))
++            shuffle.setOnClickListener { if (shownItems.isNotEmpty()) org.videolan.vlc.media.MediaUtils.openList(ctx, shownItems, 0, true) }
++            head.addView(shuffle, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 +            head.addView(dl, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 +            head.addView(playAll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 +        }
++        val stats = TextView(ctx)
++        stats.setText(R.string.bmo_stats)
++        stats.setTextColor(Color.parseColor("#6ABE45"))
++        stats.textSize = 14f
++        stats.setPadding(dp(12), dp(8), dp(4), dp(6))
++        stats.setOnClickListener { BmoStats.show(fragment) }
++        head.addView(stats, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 +        box.addView(head)
 +
 +        val list = RecyclerView(ctx)
@@ -1258,6 +1302,55 @@ index 0000000..cad7295
 +        }
 +    }
 +}
+diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/BmoStats.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoStats.kt
+new file mode 100644
+index 0000000..1e1ef7e
+--- /dev/null
++++ b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoStats.kt
+@@ -0,0 +1,43 @@
++package org.videolan.vlc.gui.video
++
++import androidx.appcompat.app.AlertDialog
++import androidx.fragment.app.Fragment
++import androidx.lifecycle.lifecycleScope
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.launch
++import kotlinx.coroutines.withContext
++import org.videolan.medialibrary.interfaces.Medialibrary
++import org.videolan.medialibrary.interfaces.media.MediaWrapper
++import org.videolan.vlc.R
++import org.videolan.vlc.gui.view.BmoTitles
++
++/** Simple play statistics built from the media library play counts. */
++object BmoStats {
++    fun show(fragment: Fragment) {
++        val act = fragment.activity ?: return
++        fragment.viewLifecycleOwner.lifecycleScope.launch {
++            val songs: List<MediaWrapper> = withContext(Dispatchers.IO) {
++                try { Medialibrary.getInstance().getAudio(Medialibrary.SORT_PLAYCOUNT, true, false, false).toList() } catch (e: Exception) { emptyList<MediaWrapper>() }
++            }
++            val videos: List<MediaWrapper> = withContext(Dispatchers.IO) {
++                try { Medialibrary.getInstance().getVideos(Medialibrary.SORT_PLAYCOUNT, true, false, false).toList() } catch (e: Exception) { emptyList<MediaWrapper>() }
++            }
++            fun lines(list: List<MediaWrapper>): String {
++                val top = list.filter { it.playCount > 0 }.take(10)
++                if (top.isEmpty()) return act.getString(R.string.bmo_stats_none) + "\n"
++                val sb = StringBuilder()
++                for ((i, mw) in top.withIndex()) sb.append(i + 1).append(". ").append(BmoTitles.clean(mw.title)).append("  (").append(mw.playCount).append("x)\n")
++                return sb.toString()
++            }
++            fun hours(list: List<MediaWrapper>): String {
++                var ms = 0L
++                for (mw in list) ms += mw.playCount * mw.length
++                return String.format(java.util.Locale.US, "%.1f", ms / 3600000.0)
++            }
++            val text = act.getString(R.string.bmo_stats_songs) + "\n" + lines(songs) + "\n" +
++                    act.getString(R.string.bmo_stats_videos) + "\n" + lines(videos) + "\n" +
++                    act.getString(R.string.bmo_stats_time) + ": " + hours(songs) + " h / " + hours(videos) + " h"
++            AlertDialog.Builder(act).setTitle(R.string.bmo_stats).setMessage(text).setPositiveButton(android.R.string.ok, null).show()
++        }
++    }
++}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/VideoGridFragment.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/VideoGridFragment.kt
 index e6d2b71..45d8846 100644
 --- a/application/vlc-android/src/org/videolan/vlc/gui/video/VideoGridFragment.kt
@@ -1284,10 +1377,10 @@ index 3b197b7..d8c03fb 100644
                      if (abvalues.start != -1L && abvalues.stop != -1L && player.settings.getBoolean(KEY_ALWAYS_FAST_SEEK, false)) {
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/view/BmoLyrics.kt b/application/vlc-android/src/org/videolan/vlc/gui/view/BmoLyrics.kt
 new file mode 100644
-index 0000000..9f3f480
+index 0000000..f205484
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/view/BmoLyrics.kt
-@@ -0,0 +1,115 @@
+@@ -0,0 +1,116 @@
 +package org.videolan.vlc.gui.view
 +
 +import android.content.Context
@@ -1347,8 +1440,8 @@ index 0000000..9f3f480
 +
 +    fun key(title: String?): String = (title ?: "").trim().lowercase()
 +
-+    suspend fun load(context: Context, title: String?, artist: String?, durationMs: Long): Result? {
-+        val r = loadRaw(context, title, artist, durationMs)
++    suspend fun load(context: Context, title: String?, artist: String?, durationMs: Long, networkAllowed: Boolean = true): Result? {
++        val r = loadRaw(context, title, artist, durationMs, networkAllowed)
 +        if (r != null) mem[key(title)] = r
 +        return r
 +    }
@@ -1362,7 +1455,7 @@ index 0000000..9f3f480
 +        return if (idx >= 0) r.lines[idx].text else null
 +    }
 +
-+    private suspend fun loadRaw(context: Context, title: String?, artist: String?, durationMs: Long): Result? = withContext(Dispatchers.IO) {
++    private suspend fun loadRaw(context: Context, title: String?, artist: String?, durationMs: Long, networkAllowed: Boolean): Result? = withContext(Dispatchers.IO) {
 +        try {
 +            val t = clean(title)
 +            val a = clean(artist).let { if (it.equals("unknown artist", true) || it.equals("<unknown>", true)) "" else it }
@@ -1373,6 +1466,7 @@ index 0000000..9f3f480
 +                val body = f.readText()
 +                return@withContext parse(body.drop(1), body.startsWith("S"))
 +            }
++            if (!networkAllowed) return@withContext null
 +            var arr: JSONArray? = search("$a $t".trim())
 +            if ((arr == null || arr.length() == 0) && a.isNotEmpty()) arr = search(t)
 +            if (arr == null || arr.length() == 0) return@withContext null
@@ -1424,7 +1518,7 @@ index 0000000..89556dc
 +    }
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt b/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt
-index 0dafe87..34a3988 100644
+index 0dafe87..3a5b126 100644
 --- a/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt
 @@ -24,7 +24,14 @@ import android.content.Context
@@ -1442,7 +1536,7 @@ index 0dafe87..34a3988 100644
  import android.widget.TextView
  import androidx.core.content.ContextCompat
  import org.videolan.tools.KEY_AUDIO_SHOW_CHAPTER_BUTTONS
-@@ -38,6 +45,189 @@ import org.videolan.vlc.util.TextUtils
+@@ -38,6 +45,190 @@ import org.videolan.vlc.util.TextUtils
  
  class CoverMediaSwitcher(context: Context, attrs: AttributeSet) : AudioMediaSwitcher(context, attrs) {
  
@@ -1565,7 +1659,7 @@ index 0dafe87..34a3988 100644
 +            prefs.edit().putBoolean("open", true).apply()
 +            v.keepScreenOn = true
 +            controls?.visibility = View.VISIBLE
-+            coverView.visibility = View.INVISIBLE
++            coverView.alpha = 0.3f
 +            scroll.alpha = 0f
 +            scroll.visibility = View.VISIBLE
 +            scroll.animate().alpha(1f).setDuration(250).start()
@@ -1589,6 +1683,7 @@ index 0dafe87..34a3988 100644
 +            v.keepScreenOn = false
 +            controls?.visibility = View.GONE
 +            scroll.visibility = View.GONE
++            coverView.alpha = 1f
 +            coverView.visibility = View.VISIBLE
 +        }
 +
@@ -1632,7 +1727,7 @@ index 0dafe87..34a3988 100644
      override val coverBitmapWidth: Int
          get() = if (width > 0) width else context.resources.displayMetrics.widthPixels
  
-@@ -98,7 +288,14 @@ class CoverMediaSwitcher(context: Context, attrs: AttributeSet) : AudioMediaSwit
+@@ -98,7 +289,14 @@ class CoverMediaSwitcher(context: Context, attrs: AttributeSet) : AudioMediaSwit
              if (Settings.listTitleEllipsize == 4) it.isSelected = true
          }
  
