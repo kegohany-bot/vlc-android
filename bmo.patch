@@ -14,6 +14,14 @@ index 0000000..4e11923
 @@ -0,0 +1 @@
 +<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#00000000"/><stroke android:width="1dp" android:color="#6ABE45"/><corners android:radius="16dp"/></shape>
 \ No newline at end of file
+diff --git a/application/resources/src/main/res/drawable/bmo_lyrics_panel.xml b/application/resources/src/main/res/drawable/bmo_lyrics_panel.xml
+new file mode 100644
+index 0000000..24d8898
+--- /dev/null
++++ b/application/resources/src/main/res/drawable/bmo_lyrics_panel.xml
+@@ -0,0 +1 @@
++<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#CC101218"/><corners android:radius="20dp"/></shape>
+\ No newline at end of file
 diff --git a/application/resources/src/main/res/drawable/bmo_mini_bg.xml b/application/resources/src/main/res/drawable/bmo_mini_bg.xml
 new file mode 100644
 index 0000000..7087bff
@@ -61,6 +69,27 @@ index 0000000..aaa396a
 +++ b/application/resources/src/main/res/drawable/bmo_tab_indicator.xml
 @@ -0,0 +1 @@
 +<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#6ABE45"/><corners android:radius="3dp"/></shape>
+\ No newline at end of file
+diff --git a/application/resources/src/main/res/drawable/bmo_vinyl.xml b/application/resources/src/main/res/drawable/bmo_vinyl.xml
+new file mode 100644
+index 0000000..d47a802
+--- /dev/null
++++ b/application/resources/src/main/res/drawable/bmo_vinyl.xml
+@@ -0,0 +1,14 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="200dp" android:height="200dp" android:viewportWidth="100" android:viewportHeight="100">
++    <path android:pathData="M50,50 m-49.5,0 a49.5,49.5 0 1,0 99.0,0 a49.5,49.5 0 1,0 -99.0,0" android:strokeColor="#CC000000" android:strokeWidth="1.6" android:fillColor="#00000000"/>
++    <path android:pathData="M50,50 m-44,0 a44,44 0 1,0 88,0 a44,44 0 1,0 -88,0" android:strokeColor="#44000000" android:strokeWidth="0.5" android:fillColor="#00000000"/>
++    <path android:pathData="M50,50 m-39,0 a39,39 0 1,0 78,0 a39,39 0 1,0 -78,0" android:strokeColor="#44000000" android:strokeWidth="0.5" android:fillColor="#00000000"/>
++    <path android:pathData="M50,50 m-34,0 a34,34 0 1,0 68,0 a34,34 0 1,0 -68,0" android:strokeColor="#44000000" android:strokeWidth="0.5" android:fillColor="#00000000"/>
++    <path android:pathData="M50,50 m-29,0 a29,29 0 1,0 58,0 a29,29 0 1,0 -58,0" android:strokeColor="#44000000" android:strokeWidth="0.5" android:fillColor="#00000000"/>
++    <path android:pathData="M50,50 m-24,0 a24,24 0 1,0 48,0 a24,24 0 1,0 -48,0" android:strokeColor="#44000000" android:strokeWidth="0.5" android:fillColor="#00000000"/>
++    <path android:pathData="M50,50 m-19,0 a19,19 0 1,0 38,0 a19,19 0 1,0 -38,0" android:strokeColor="#33000000" android:strokeWidth="0.5" android:fillColor="#00000000"/>
++
++    <path android:pathData="M50,50 L73,10.2 A46,46 0 0,1 87.7,23.6 Z" android:fillColor="#22FFFFFF"/>
++    <path android:pathData="M50,50 L27,89.8 A46,46 0 0,1 12.3,76.4 Z" android:fillColor="#22FFFFFF"/>
++    <path android:pathData="M50,50 m-15,0 a15,15 0 1,0 30,0 a15,15 0 1,0 -30,0" android:fillColor="#0E1016" android:strokeColor="#6ABE45" android:strokeWidth="1"/>
++    <path android:pathData="M50,50 m-2.6,0 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0" android:fillColor="#DADDE6"/>
++</vector>
 \ No newline at end of file
 diff --git a/application/resources/src/main/res/drawable/ic_cone_o.xml b/application/resources/src/main/res/drawable/ic_cone_o.xml
 index d0d75f9..46c7820 100644
@@ -419,19 +448,51 @@ index 441ac93..a3049a6 100644
              app:mediaContentDescription="@{item}"
              android:longClickable="@{hasContextMenu || item.getItemType() == MediaLibraryItem.TYPE_STORAGE}"
 diff --git a/application/vlc-android/res/layout/cover_media_switcher_item.xml b/application/vlc-android/res/layout/cover_media_switcher_item.xml
-index 348a805..eeb075e 100644
+index 348a805..17cf88c 100644
 --- a/application/vlc-android/res/layout/cover_media_switcher_item.xml
 +++ b/application/vlc-android/res/layout/cover_media_switcher_item.xml
-@@ -57,6 +57,63 @@
-                     android:scaleType="centerCrop"
-                     app:elevation="8dp"
-                     tools:srcCompat="@tools:sample/avatars" />
+@@ -49,14 +49,89 @@
+                 app:layout_constraintTop_toTopOf="parent"
+                 app:layout_constraintVertical_chainStyle="packed">
+ 
+-            <androidx.appcompat.widget.AppCompatImageView
+-                    android:id="@+id/cover"
++            <androidx.cardview.widget.CardView
++                    android:id="@+id/vinyl_disc"
+                     android:layout_width="match_parent"
+                     android:layout_height="match_parent"
+-                    android:background="#00000000"
+-                    android:scaleType="centerCrop"
+-                    app:elevation="8dp"
+-                    tools:srcCompat="@tools:sample/avatars" />
++                    android:layout_margin="18dp"
++                    app:cardBackgroundColor="@android:color/transparent"
++                    app:cardCornerRadius="0dp"
++                    app:cardElevation="10dp">
++
++                <androidx.appcompat.widget.AppCompatImageView
++                        android:id="@+id/cover"
++                        android:layout_width="match_parent"
++                        android:layout_height="match_parent"
++                        android:background="#00000000"
++                        android:scaleType="centerCrop"
++                        tools:srcCompat="@tools:sample/avatars" />
++
++                <ImageView
++                        android:id="@+id/vinyl_overlay"
++                        android:layout_width="match_parent"
++                        android:layout_height="match_parent"
++                        android:importantForAccessibility="no"
++                        android:scaleType="fitXY"
++                        android:src="@drawable/bmo_vinyl" />
++            </androidx.cardview.widget.CardView>
 +
 +            <androidx.core.widget.NestedScrollView
 +                    android:id="@+id/lyrics_scroll"
 +                    android:layout_width="match_parent"
 +                    android:layout_height="match_parent"
-+                    android:background="#AA101218"
++                    android:background="@drawable/bmo_lyrics_panel"
++                    android:clipToOutline="true"
 +                    android:fadingEdgeLength="56dp"
 +                    android:fillViewport="true"
 +                    android:requiresFadingEdge="vertical"
@@ -751,10 +812,10 @@ index f8827bd..a65cb67 100644
 \ No newline at end of file
 diff --git a/application/vlc-android/res/values-ar/bmo_strings.xml b/application/vlc-android/res/values-ar/bmo_strings.xml
 new file mode 100644
-index 0000000..3c7a1f4
+index 0000000..e70ee4a
 --- /dev/null
 +++ b/application/vlc-android/res/values-ar/bmo_strings.xml
-@@ -0,0 +1,29 @@
+@@ -0,0 +1,31 @@
 +<resources>
 +    <string name="bmo_lyrics">كلمات</string>
 +    <string name="bmo_lyrics_loading">جاري تحميل الكلمات…</string>
@@ -783,13 +844,15 @@ index 0000000..3c7a1f4
 +    <string name="bmo_stats_time">إجمالي وقت التشغيل</string>
 +    <string name="bmo_stats_none">لسه مفيش تشغيل</string>
 +    <string name="bmo_shuffle">خلط</string>
++    <string name="bmo_stats_songs_time">وقت تشغيل الأغاني</string>
++    <string name="bmo_stats_videos_time">وقت تشغيل الفيديوهات</string>
 +</resources>
 diff --git a/application/vlc-android/res/values/bmo_strings.xml b/application/vlc-android/res/values/bmo_strings.xml
 new file mode 100644
-index 0000000..4183e1d
+index 0000000..c1eff89
 --- /dev/null
 +++ b/application/vlc-android/res/values/bmo_strings.xml
-@@ -0,0 +1,29 @@
+@@ -0,0 +1,31 @@
 +<resources>
 +    <string name="bmo_lyrics">Lyrics</string>
 +    <string name="bmo_lyrics_loading">Loading lyrics…</string>
@@ -818,6 +881,8 @@ index 0000000..4183e1d
 +    <string name="bmo_stats_time">Total play time</string>
 +    <string name="bmo_stats_none">Nothing played yet</string>
 +    <string name="bmo_shuffle">Shuffle</string>
++    <string name="bmo_stats_songs_time">Songs play time</string>
++    <string name="bmo_stats_videos_time">Videos play time</string>
 +</resources>
 diff --git a/application/vlc-android/res/values/styles.xml b/application/vlc-android/res/values/styles.xml
 index 5dada5c..882d26f 100644
@@ -1304,12 +1369,21 @@ index 0000000..cad7295
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/BmoStats.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoStats.kt
 new file mode 100644
-index 0000000..1e1ef7e
+index 0000000..6b957af
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoStats.kt
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,146 @@
 +package org.videolan.vlc.gui.video
 +
++import android.graphics.Color
++import android.graphics.drawable.GradientDrawable
++import android.text.TextUtils
++import android.view.Gravity
++import android.view.View
++import android.view.ViewGroup
++import android.widget.LinearLayout
++import android.widget.ScrollView
++import android.widget.TextView
 +import androidx.appcompat.app.AlertDialog
 +import androidx.fragment.app.Fragment
 +import androidx.lifecycle.lifecycleScope
@@ -1321,8 +1395,14 @@ index 0000000..1e1ef7e
 +import org.videolan.vlc.R
 +import org.videolan.vlc.gui.view.BmoTitles
 +
-+/** Simple play statistics built from the media library play counts. */
++/** Play statistics (from the media library play counts) in a styled dialog. */
 +object BmoStats {
++    private val green = Color.parseColor("#6ABE45")
++    private val bg = Color.parseColor("#1B1E28")
++    private val card = Color.parseColor("#262B3A")
++    private val white = Color.parseColor("#F2F3F7")
++    private val muted = Color.parseColor("#A6ABBB")
++
 +    fun show(fragment: Fragment) {
 +        val act = fragment.activity ?: return
 +        fragment.viewLifecycleOwner.lifecycleScope.launch {
@@ -1332,22 +1412,110 @@ index 0000000..1e1ef7e
 +            val videos: List<MediaWrapper> = withContext(Dispatchers.IO) {
 +                try { Medialibrary.getInstance().getVideos(Medialibrary.SORT_PLAYCOUNT, true, false, false).toList() } catch (e: Exception) { emptyList<MediaWrapper>() }
 +            }
-+            fun lines(list: List<MediaWrapper>): String {
-+                val top = list.filter { it.playCount > 0 }.take(10)
-+                if (top.isEmpty()) return act.getString(R.string.bmo_stats_none) + "\n"
-+                val sb = StringBuilder()
-+                for ((i, mw) in top.withIndex()) sb.append(i + 1).append(". ").append(BmoTitles.clean(mw.title)).append("  (").append(mw.playCount).append("x)\n")
-+                return sb.toString()
++            val d = act.resources.displayMetrics.density
++            fun dp(v: Int) = (v * d).toInt()
++            fun rounded(color: Int, r: Int): GradientDrawable {
++                val g = GradientDrawable()
++                g.setColor(color)
++                g.cornerRadius = dp(r).toFloat()
++                return g
++            }
++            fun label(t: String, size: Float, color: Int, bold: Boolean): TextView {
++                val tv = TextView(act)
++                tv.text = t
++                tv.textSize = size
++                tv.setTextColor(color)
++                if (bold) tv.setTypeface(null, android.graphics.Typeface.BOLD)
++                return tv
 +            }
 +            fun hours(list: List<MediaWrapper>): String {
 +                var ms = 0L
 +                for (mw in list) ms += mw.playCount * mw.length
 +                return String.format(java.util.Locale.US, "%.1f", ms / 3600000.0)
 +            }
-+            val text = act.getString(R.string.bmo_stats_songs) + "\n" + lines(songs) + "\n" +
-+                    act.getString(R.string.bmo_stats_videos) + "\n" + lines(videos) + "\n" +
-+                    act.getString(R.string.bmo_stats_time) + ": " + hours(songs) + " h / " + hours(videos) + " h"
-+            AlertDialog.Builder(act).setTitle(R.string.bmo_stats).setMessage(text).setPositiveButton(android.R.string.ok, null).show()
++
++            val root = LinearLayout(act)
++            root.orientation = LinearLayout.VERTICAL
++            root.setPadding(dp(20), dp(20), dp(20), dp(14))
++
++            val title = label(act.getString(R.string.bmo_stats), 24f, white, true)
++            title.setPadding(0, 0, 0, dp(14))
++            root.addView(title)
++
++            val summary = LinearLayout(act)
++            summary.orientation = LinearLayout.HORIZONTAL
++            fun summaryCard(value: String, caption: String, margin: Boolean) {
++                val c = LinearLayout(act)
++                c.orientation = LinearLayout.VERTICAL
++                c.gravity = Gravity.CENTER
++                c.background = rounded(card, 16)
++                c.setPadding(dp(8), dp(14), dp(8), dp(14))
++                c.addView(label(value, 26f, green, true))
++                c.addView(label(caption, 12f, muted, false))
++                val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
++                if (margin) lp.marginEnd = dp(10)
++                summary.addView(c, lp)
++            }
++            summaryCard(hours(songs) + " h", act.getString(R.string.bmo_stats_songs_time), true)
++            summaryCard(hours(videos) + " h", act.getString(R.string.bmo_stats_videos_time), false)
++            root.addView(summary)
++
++            fun section(head: String, list: List<MediaWrapper>) {
++                val h = label(head, 15f, green, true)
++                h.setPadding(0, dp(18), 0, dp(6))
++                root.addView(h)
++                val top = list.filter { it.playCount > 0 }.take(10)
++                if (top.isEmpty()) {
++                    root.addView(label(act.getString(R.string.bmo_stats_none), 14f, muted, false))
++                    return
++                }
++                val max = top[0].playCount.toFloat()
++                for ((i, mw) in top.withIndex()) {
++                    val row = LinearLayout(act)
++                    row.orientation = LinearLayout.VERTICAL
++                    row.setPadding(0, dp(6), 0, dp(6))
++                    val line = LinearLayout(act)
++                    line.orientation = LinearLayout.HORIZONTAL
++                    line.gravity = Gravity.CENTER_VERTICAL
++                    val rank = label((i + 1).toString(), 14f, green, true)
++                    line.addView(rank, LinearLayout.LayoutParams(dp(26), ViewGroup.LayoutParams.WRAP_CONTENT))
++                    val name = label(BmoTitles.clean(mw.title) ?: "", 14f, white, false)
++                    name.maxLines = 1
++                    name.ellipsize = TextUtils.TruncateAt.END
++                    line.addView(name, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
++                    line.addView(label(mw.playCount.toString() + "x", 13f, muted, false))
++                    row.addView(line)
++                    val track = LinearLayout(act)
++                    track.orientation = LinearLayout.HORIZONTAL
++                    track.weightSum = max
++                    track.background = rounded(Color.parseColor("#2C3142"), 3)
++                    val fill = View(act)
++                    fill.background = rounded(green, 3)
++                    track.addView(fill, LinearLayout.LayoutParams(0, dp(5), mw.playCount.toFloat()))
++                    val tlp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(5))
++                    tlp.topMargin = dp(5)
++                    row.addView(track, tlp)
++                    root.addView(row)
++                }
++            }
++            section(act.getString(R.string.bmo_stats_songs), songs)
++            section(act.getString(R.string.bmo_stats_videos), videos)
++
++            val ok = label(act.getString(android.R.string.ok), 15f, Color.parseColor("#101218"), true)
++            ok.gravity = Gravity.CENTER
++            ok.background = rounded(green, 22)
++            ok.setPadding(dp(24), dp(10), dp(24), dp(10))
++            val olp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
++            olp.gravity = Gravity.END
++            olp.topMargin = dp(16)
++            root.addView(ok, olp)
++
++            val scroll = ScrollView(act)
++            scroll.addView(root)
++            val dlg = AlertDialog.Builder(act).setView(scroll).create()
++            dlg.window?.setBackgroundDrawable(rounded(bg, 24))
++            ok.setOnClickListener { dlg.dismiss() }
++            dlg.show()
 +        }
 +    }
 +}
@@ -1518,7 +1686,7 @@ index 0000000..89556dc
 +    }
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt b/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt
-index 0dafe87..3a5b126 100644
+index 0dafe87..5ffbd2d 100644
 --- a/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt
 @@ -24,7 +24,14 @@ import android.content.Context
@@ -1536,11 +1704,39 @@ index 0dafe87..3a5b126 100644
  import android.widget.TextView
  import androidx.core.content.ContextCompat
  import org.videolan.tools.KEY_AUDIO_SHOW_CHAPTER_BUTTONS
-@@ -38,6 +45,190 @@ import org.videolan.vlc.util.TextUtils
+@@ -38,6 +45,218 @@ import org.videolan.vlc.util.TextUtils
  
  class CoverMediaSwitcher(context: Context, attrs: AttributeSet) : AudioMediaSwitcher(context, attrs) {
  
 +    private val scope = MainScope()
++
++    private fun setupVinyl(v: View, title: String?) {
++        val disc = v.findViewById<androidx.cardview.widget.CardView?>(R.id.vinyl_disc) ?: return
++        disc.addOnLayoutChangeListener { _, l, _, r, _, _, _, _, _ ->
++            disc.radius = (r - l) / 2f
++            disc.pivotX = (r - l) / 2f
++            disc.pivotY = disc.height / 2f
++        }
++        val service = PlaybackService.instance ?: return
++        if (title.isNullOrEmpty() || title != service.title) return
++        val anim = android.animation.ObjectAnimator.ofFloat(disc, View.ROTATION, 0f, 360f)
++        anim.duration = 14000
++        anim.repeatCount = android.animation.ValueAnimator.INFINITE
++        anim.interpolator = android.view.animation.LinearInterpolator()
++        var seen = false
++        val tick = object : Runnable {
++            override fun run() {
++                if (disc.isAttachedToWindow) seen = true
++                else if (seen) { anim.cancel(); return }
++                val playing = PlaybackService.instance?.isPlaying == true
++                if (playing) {
++                    if (!anim.isStarted) anim.start() else if (anim.isPaused) anim.resume()
++                } else if (anim.isRunning) anim.pause()
++                disc.postDelayed(this, 400)
++            }
++        }
++        disc.postDelayed(tick, 400)
++    }
 +
 +    private fun setupLyrics(v: View, coverView: ImageView, title: String?, artist: String?) {
 +        val button = v.findViewById<TextView?>(R.id.lyrics_button) ?: return
@@ -1727,11 +1923,12 @@ index 0dafe87..3a5b126 100644
      override val coverBitmapWidth: Int
          get() = if (width > 0) width else context.resources.displayMetrics.widthPixels
  
-@@ -98,7 +289,14 @@ class CoverMediaSwitcher(context: Context, attrs: AttributeSet) : AudioMediaSwit
+@@ -98,7 +317,15 @@ class CoverMediaSwitcher(context: Context, attrs: AttributeSet) : AudioMediaSwit
              if (Settings.listTitleEllipsize == 4) it.isSelected = true
          }
  
 +        setupLyrics(v, coverView, title, artist)
++        setupVinyl(v, title)
          addView(v)
  
      }
