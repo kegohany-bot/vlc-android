@@ -448,7 +448,7 @@ index 441ac93..a3049a6 100644
              app:mediaContentDescription="@{item}"
              android:longClickable="@{hasContextMenu || item.getItemType() == MediaLibraryItem.TYPE_STORAGE}"
 diff --git a/application/vlc-android/res/layout/cover_media_switcher_item.xml b/application/vlc-android/res/layout/cover_media_switcher_item.xml
-index 348a805..3de1cc6 100644
+index 348a805..47c53e3 100644
 --- a/application/vlc-android/res/layout/cover_media_switcher_item.xml
 +++ b/application/vlc-android/res/layout/cover_media_switcher_item.xml
 @@ -49,14 +49,106 @@
@@ -468,7 +468,7 @@ index 348a805..3de1cc6 100644
 +                    android:layout_margin="18dp"
 +                    app:cardBackgroundColor="@android:color/transparent"
 +                    app:cardCornerRadius="0dp"
-+                    app:cardElevation="10dp">
++                    app:cardElevation="0dp">
 +
 +                <androidx.appcompat.widget.AppCompatImageView
 +                        android:id="@+id/cover"
@@ -953,10 +953,10 @@ index 5dada5c..882d26f 100644
          <item name="android:clickable">true</item>
 diff --git a/application/vlc-android/src/org/videolan/vlc/BmoPlayCounter.kt b/application/vlc-android/src/org/videolan/vlc/BmoPlayCounter.kt
 new file mode 100644
-index 0000000..2a4089c
+index 0000000..a4cecf6
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/BmoPlayCounter.kt
-@@ -0,0 +1,38 @@
+@@ -0,0 +1,41 @@
 +package org.videolan.vlc
 +
 +import android.content.Context
@@ -973,7 +973,10 @@ index 0000000..2a4089c
 +
 +    fun attach(service: PlaybackService) {
 +        service.playlistManager.player.progress.observeForever { p ->
-+            onProgress(service, p.time, p.length)
++            try {
++                onProgress(service, p.time, p.length)
++            } catch (e: Throwable) {
++            }
 +        }
 +    }
 +
@@ -996,17 +999,17 @@ index 0000000..2a4089c
 +    }
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/PlaybackService.kt b/application/vlc-android/src/org/videolan/vlc/PlaybackService.kt
-index b291fe5..19a77f0 100644
+index b291fe5..7d0ae3f 100644
 --- a/application/vlc-android/src/org/videolan/vlc/PlaybackService.kt
 +++ b/application/vlc-android/src/org/videolan/vlc/PlaybackService.kt
-@@ -747,6 +747,7 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
-         forceForeground()
-         super.onCreate()
+@@ -749,6 +749,7 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
          NotificationHelper.createNotificationChannels(applicationContext)
-+        BmoPlayCounter.attach(this)
          settings = Settings.getInstance(this)
          playlistManager = PlaylistManager(this)
++        try { BmoPlayCounter.attach(this) } catch (e: Throwable) { Log.w(TAG, "BMO play counter not attached", e) }
          Util.checkCpuCompatibility(this)
+ 
+         medialibrary = Medialibrary.getInstance()
 @@ -1256,7 +1257,7 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
                      //In case of format not supported
                          bob.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, cover.copy(config, false))
@@ -1181,10 +1184,10 @@ index d91b75c..f42a059 100644
  }
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/BmoContinueRow.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoContinueRow.kt
 new file mode 100644
-index 0000000..fa9bdac
+index 0000000..49aa301
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoContinueRow.kt
-@@ -0,0 +1,216 @@
+@@ -0,0 +1,221 @@
 +package org.videolan.vlc.gui.video
 +
 +import android.content.res.ColorStateList
@@ -1289,7 +1292,12 @@ index 0000000..fa9bdac
 +        box.addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 +        appBar.addView(box)
 +
++        var lastLoad = 0L
++
 +        fun reload() {
++            val now = System.currentTimeMillis()
++            if (now - lastLoad < 4000L && box.visibility == View.VISIBLE) return
++            lastLoad = now
 +            fragment.viewLifecycleOwner.lifecycleScope.launch {
 +                val items: List<MediaWrapper> = withContext(Dispatchers.IO) {
 +                    try {
@@ -2212,7 +2220,7 @@ index 0000000..89556dc
 +    }
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt b/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt
-index 0dafe87..36e1f0e 100644
+index 0dafe87..a79dd27 100644
 --- a/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt
 @@ -24,7 +24,14 @@ import android.content.Context
@@ -2230,7 +2238,7 @@ index 0dafe87..36e1f0e 100644
  import android.widget.TextView
  import androidx.core.content.ContextCompat
  import org.videolan.tools.KEY_AUDIO_SHOW_CHAPTER_BUTTONS
-@@ -38,6 +45,249 @@ import org.videolan.vlc.util.TextUtils
+@@ -38,6 +45,250 @@ import org.videolan.vlc.util.TextUtils
  
  class CoverMediaSwitcher(context: Context, attrs: AttributeSet) : AudioMediaSwitcher(context, attrs) {
  
@@ -2267,6 +2275,7 @@ index 0dafe87..36e1f0e 100644
 +                true
 +            }
 +        }
++        disc.setLayerType(View.LAYER_TYPE_HARDWARE, null)
 +        val anim = android.animation.ObjectAnimator.ofFloat(disc, View.ROTATION, 0f, 360f)
 +        anim.duration = 14000
 +        anim.repeatCount = android.animation.ValueAnimator.INFINITE
@@ -2480,7 +2489,7 @@ index 0dafe87..36e1f0e 100644
      override val coverBitmapWidth: Int
          get() = if (width > 0) width else context.resources.displayMetrics.widthPixels
  
-@@ -98,7 +348,15 @@ class CoverMediaSwitcher(context: Context, attrs: AttributeSet) : AudioMediaSwit
+@@ -98,7 +349,15 @@ class CoverMediaSwitcher(context: Context, attrs: AttributeSet) : AudioMediaSwit
              if (Settings.listTitleEllipsize == 4) it.isSelected = true
          }
  
