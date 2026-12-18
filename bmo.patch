@@ -1255,10 +1255,10 @@ index d91b75c..f42a059 100644
  }
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/BmoContinueRow.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoContinueRow.kt
 new file mode 100644
-index 0000000..51d9c32
+index 0000000..930299b
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoContinueRow.kt
-@@ -0,0 +1,228 @@
+@@ -0,0 +1,232 @@
 +package org.videolan.vlc.gui.video
 +
 +import android.content.res.ColorStateList
@@ -1314,7 +1314,7 @@ index 0000000..51d9c32
 +        heading.setPadding(dp(16), dp(8), dp(16), dp(6))
 +        val head = LinearLayout(ctx)
 +        head.orientation = LinearLayout.HORIZONTAL
-+        head.addView(heading, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
++        box.addView(heading)
 +        var shownItems: List<MediaWrapper> = emptyList()
 +        if (audio) {
 +            val playAll = TextView(ctx)
@@ -1361,7 +1361,11 @@ index 0000000..51d9c32
 +        smart.setOnClickListener { BmoSmartLists.show(fragment, audio) }
 +        head.addView(smart, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 +        head.addView(stats, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-+        box.addView(head)
++        val actions = android.widget.HorizontalScrollView(ctx)
++        actions.isHorizontalScrollBarEnabled = false
++        actions.addView(head)
++        actions.setPadding(dp(4), 0, dp(4), 0)
++        box.addView(actions)
 +
 +        val list = RecyclerView(ctx)
 +        list.layoutManager = LinearLayoutManager(ctx, LinearLayoutManager.HORIZONTAL, false)
@@ -1489,10 +1493,10 @@ index 0000000..51d9c32
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/BmoPlayerExtras.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoPlayerExtras.kt
 new file mode 100644
-index 0000000..606317e
+index 0000000..fa5229a
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoPlayerExtras.kt
-@@ -0,0 +1,144 @@
+@@ -0,0 +1,154 @@
 +package org.videolan.vlc.gui.video
 +
 +import android.content.Context
@@ -1510,6 +1514,16 @@ index 0000000..606317e
 +/** Extra quick actions on the video player HUD: speed cycle, skip intro, screenshot, lock. */
 +object BmoPlayerExtras {
 +    private val speeds = floatArrayOf(1.0f, 1.25f, 1.5f, 2.0f, 0.75f)
++
++    /** After a subtitle track change, re-seek to the same spot so the new track shows its current line at once. */
++    fun resyncSubtitles(service: org.videolan.vlc.PlaybackService) {
++        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
++            try {
++                if (service.length > 0L) service.seek(service.getTime())
++            } catch (e: Throwable) {
++            }
++        }, 250)
++    }
 +
 +    private fun label(r: Float) = r.toString().removeSuffix(".0") + "x"
 +
@@ -2322,10 +2336,22 @@ index e6d2b71..45d8846 100644
          binding.fastScroller.setRecyclerView(binding.videoGrid, viewModel.provider)
  
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt
-index 3b197b7..d8c03fb 100644
+index 3b197b7..d6aede9 100644
 --- a/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt
-@@ -569,6 +569,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
+@@ -287,8 +287,10 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
+                     player.service?.let { service ->
+                         if (isVLC4() && trackID == "-1")
+                             service.unselectTrackType(trackType)
+-                        else
++                        else {
+                             service.setSpuTrack(trackID)
++                            BmoPlayerExtras.resyncSubtitles(service)
++                        }
+                         runIO {
+                             val mw = player.medialibrary.findMedia(service.currentMediaWrapper)
+                             if (mw != null && mw.id != 0L) mw.setStringMeta(MediaWrapper.META_SUBTITLE_TRACK, trackID)
+@@ -569,6 +571,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
                  hudBinding = DataBindingUtil.bind(player.findViewById(R.id.progress_overlay)) ?: return
                  hudBinding.player = player
                  hudBinding.progress = service.playlistManager.player.progress
