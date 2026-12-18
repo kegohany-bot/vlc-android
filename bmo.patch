@@ -837,10 +837,10 @@ index f8827bd..a65cb67 100644
 \ No newline at end of file
 diff --git a/application/vlc-android/res/values-ar/bmo_strings.xml b/application/vlc-android/res/values-ar/bmo_strings.xml
 new file mode 100644
-index 0000000..c632510
+index 0000000..1a7492a
 --- /dev/null
 +++ b/application/vlc-android/res/values-ar/bmo_strings.xml
-@@ -0,0 +1,47 @@
+@@ -0,0 +1,53 @@
 +<resources>
 +    <string name="bmo_lyrics">كلمات</string>
 +    <string name="bmo_lyrics_loading">جاري تحميل الكلمات…</string>
@@ -887,13 +887,19 @@ index 0000000..c632510
 +    <string name="bmo_streak">أيام متتالية</string>
 +    <string name="bmo_active_days">أيام نشطة</string>
 +    <string name="bmo_streak_line">سلسلة: %1$d يوم - أيام نشطة: %2$d</string>
++    <string name="bmo_smart">قوايم ذكية</string>
++    <string name="bmo_f_never_v">ماشفتهوش</string>
++    <string name="bmo_f_never_a">مسمعتهاش</string>
++    <string name="bmo_f_long">طويلة</string>
++    <string name="bmo_f_short">قصيرة</string>
++    <string name="bmo_count">%1$d عنصر</string>
 +</resources>
 diff --git a/application/vlc-android/res/values/bmo_strings.xml b/application/vlc-android/res/values/bmo_strings.xml
 new file mode 100644
-index 0000000..247170e
+index 0000000..d58b91e
 --- /dev/null
 +++ b/application/vlc-android/res/values/bmo_strings.xml
-@@ -0,0 +1,47 @@
+@@ -0,0 +1,53 @@
 +<resources>
 +    <string name="bmo_lyrics">Lyrics</string>
 +    <string name="bmo_lyrics_loading">Loading lyrics…</string>
@@ -940,6 +946,12 @@ index 0000000..247170e
 +    <string name="bmo_streak">Day streak</string>
 +    <string name="bmo_active_days">Active days</string>
 +    <string name="bmo_streak_line">STREAK: %1$d DAYS - ACTIVE: %2$d DAYS</string>
++    <string name="bmo_smart">Smart lists</string>
++    <string name="bmo_f_never_v">Unwatched</string>
++    <string name="bmo_f_never_a">Never played</string>
++    <string name="bmo_f_long">Long</string>
++    <string name="bmo_f_short">Short</string>
++    <string name="bmo_count">%1$d items</string>
 +</resources>
 diff --git a/application/vlc-android/res/values/styles.xml b/application/vlc-android/res/values/styles.xml
 index 5dada5c..f8e559c 100644
@@ -1243,10 +1255,10 @@ index d91b75c..f42a059 100644
  }
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/BmoContinueRow.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoContinueRow.kt
 new file mode 100644
-index 0000000..49aa301
+index 0000000..51d9c32
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoContinueRow.kt
-@@ -0,0 +1,221 @@
+@@ -0,0 +1,228 @@
 +package org.videolan.vlc.gui.video
 +
 +import android.content.res.ColorStateList
@@ -1341,6 +1353,13 @@ index 0000000..49aa301
 +        stats.textSize = 14f
 +        stats.setPadding(dp(12), dp(8), dp(4), dp(6))
 +        stats.setOnClickListener { BmoStats.show(fragment) }
++        val smart = TextView(ctx)
++        smart.setText(R.string.bmo_smart)
++        smart.setTextColor(Color.parseColor("#6ABE45"))
++        smart.textSize = 14f
++        smart.setPadding(dp(12), dp(8), dp(4), dp(6))
++        smart.setOnClickListener { BmoSmartLists.show(fragment, audio) }
++        head.addView(smart, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 +        head.addView(stats, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 +        box.addView(head)
 +
@@ -1615,6 +1634,166 @@ index 0000000..606317e
 +                }
 +            }
 +            box.postDelayed(tick, 1000)
++        }
++    }
++}
+diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/BmoSmartLists.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoSmartLists.kt
+new file mode 100644
+index 0000000..bd04dbd
+--- /dev/null
++++ b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoSmartLists.kt
+@@ -0,0 +1,154 @@
++package org.videolan.vlc.gui.video
++
++import android.graphics.Color
++import android.graphics.drawable.GradientDrawable
++import android.text.TextUtils
++import android.view.Gravity
++import android.view.ViewGroup
++import android.widget.LinearLayout
++import android.widget.ScrollView
++import android.widget.TextView
++import androidx.appcompat.app.AlertDialog
++import androidx.fragment.app.Fragment
++import androidx.lifecycle.lifecycleScope
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.launch
++import kotlinx.coroutines.withContext
++import org.videolan.medialibrary.interfaces.Medialibrary
++import org.videolan.medialibrary.interfaces.media.MediaWrapper
++import org.videolan.vlc.BmoPlayCounter
++import org.videolan.vlc.R
++import org.videolan.vlc.gui.view.BmoTitles
++import org.videolan.vlc.media.MediaUtils
++
++/** Smart lists: never played / long / short, for videos or songs. */
++object BmoSmartLists {
++    private val green = Color.parseColor("#6ABE45")
++    private val bg = Color.parseColor("#1B1E28")
++    private val white = Color.parseColor("#F2F3F7")
++    private val muted = Color.parseColor("#A6ABBB")
++
++    private fun fmt(ms: Long): String {
++        val s = ms / 1000
++        val h = s / 3600
++        val mi = (s % 3600) / 60
++        val sec = s % 60
++        return if (h > 0) String.format(java.util.Locale.US, "%d:%02d:%02d", h, mi, sec) else String.format(java.util.Locale.US, "%d:%02d", mi, sec)
++    }
++
++    fun show(fragment: Fragment, audio: Boolean) {
++        val act = fragment.activity ?: return
++        fragment.viewLifecycleOwner.lifecycleScope.launch {
++            val all: List<MediaWrapper> = withContext(Dispatchers.IO) {
++                try {
++                    val ml = Medialibrary.getInstance()
++                    if (audio) ml.getAudio(Medialibrary.SORT_PLAYCOUNT, true, false, false).toList()
++                    else ml.getVideos(Medialibrary.SORT_PLAYCOUNT, true, false, false).toList()
++                } catch (e: Exception) {
++                    emptyList<MediaWrapper>()
++                }
++            }
++            val d = act.resources.displayMetrics.density
++            fun dp(v: Int) = (v * d).toInt()
++            fun rounded(color: Int, r: Int): GradientDrawable {
++                val g = GradientDrawable()
++                g.setColor(color)
++                g.cornerRadius = dp(r).toFloat()
++                return g
++            }
++            val longMs = if (audio) 6 * 60000L else 30 * 60000L
++            val shortMs = if (audio) 3 * 60000L else 10 * 60000L
++            val names = listOf(
++                act.getString(if (audio) R.string.bmo_f_never_a else R.string.bmo_f_never_v),
++                act.getString(R.string.bmo_f_long),
++                act.getString(R.string.bmo_f_short)
++            )
++            fun filter(i: Int): List<MediaWrapper> = when (i) {
++                0 -> all.filter { it.playCount == 0L && BmoPlayCounter.count(act, it.uri.toString()) == 0 }
++                1 -> all.filter { it.length >= longMs }.sortedByDescending { it.length }
++                else -> all.filter { it.length in 1L..shortMs }.sortedBy { it.length }
++            }
++
++            val root = LinearLayout(act)
++            root.orientation = LinearLayout.VERTICAL
++            root.setPadding(dp(20), dp(20), dp(20), dp(14))
++            val title = TextView(act)
++            title.text = act.getString(R.string.bmo_smart)
++            title.textSize = 22f
++            title.setTextColor(white)
++            title.setTypeface(null, android.graphics.Typeface.BOLD)
++            root.addView(title)
++
++            val chips = LinearLayout(act)
++            chips.orientation = LinearLayout.HORIZONTAL
++            val chipViews = ArrayList<TextView>()
++            val clp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
++            clp.topMargin = dp(12)
++            root.addView(chips, clp)
++
++            val listBox = LinearLayout(act)
++            listBox.orientation = LinearLayout.VERTICAL
++            val scroll = ScrollView(act)
++            scroll.addView(listBox)
++            val slp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (d * 380).toInt())
++            slp.topMargin = dp(8)
++            root.addView(scroll, slp)
++
++            val dlg = AlertDialog.Builder(act).setView(root).create()
++            dlg.window?.setBackgroundDrawable(rounded(bg, 24))
++
++            fun fill(i: Int) {
++                for (k in chipViews.indices) {
++                    chipViews[k].background = rounded(if (k == i) green else Color.parseColor("#262B3A"), 16)
++                    chipViews[k].setTextColor(if (k == i) Color.parseColor("#101218") else white)
++                }
++                listBox.removeAllViews()
++                val items = filter(i).take(100)
++                val count = TextView(act)
++                count.text = act.getString(R.string.bmo_count, items.size)
++                count.textSize = 12f
++                count.setTextColor(muted)
++                count.setPadding(0, dp(6), 0, dp(6))
++                listBox.addView(count)
++                for ((idx, mw) in items.withIndex()) {
++                    val row = LinearLayout(act)
++                    row.orientation = LinearLayout.HORIZONTAL
++                    row.gravity = Gravity.CENTER_VERTICAL
++                    row.setPadding(0, dp(11), 0, dp(11))
++                    val name = TextView(act)
++                    name.text = BmoTitles.clean(mw.title) ?: ""
++                    name.textSize = 14f
++                    name.setTextColor(white)
++                    name.maxLines = 1
++                    name.ellipsize = TextUtils.TruncateAt.END
++                    row.addView(name, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
++                    val dur = TextView(act)
++                    dur.text = fmt(mw.length)
++                    dur.textSize = 12f
++                    dur.setTextColor(muted)
++                    dur.setPadding(dp(10), 0, 0, 0)
++                    row.addView(dur)
++                    row.setOnClickListener {
++                        dlg.dismiss()
++                        if (audio) MediaUtils.openList(act, items, idx, false) else VideoPlayerActivity.start(act, mw.uri)
++                    }
++                    listBox.addView(row)
++                }
++            }
++            for (i in names.indices) {
++                val c = TextView(act)
++                c.text = names[i]
++                c.textSize = 13f
++                c.setTypeface(null, android.graphics.Typeface.BOLD)
++                c.setPadding(dp(14), dp(8), dp(14), dp(8))
++                c.setOnClickListener { fill(i) }
++                val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
++                lp.marginEnd = dp(8)
++                chips.addView(c, lp)
++                chipViews.add(c)
++            }
++            fill(0)
++            dlg.show()
 +        }
 +    }
 +}
