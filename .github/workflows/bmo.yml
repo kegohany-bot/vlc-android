@@ -65,6 +65,10 @@ jobs:
               os.makedirs(V+'/drawable-nodpi', exist_ok=True)
               shutil.copy(bgs[0], V+'/drawable-nodpi/bmo_bg.'+e)
           open(V+'/mipmap-anydpi-v26/ic_launcher.xml','w').write(f'''<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/dark_background"/><foreground android:drawable="{fg}"/></adaptive-icon>''')
+          ok = 'application/resources/src/main/java/org/videolan/resources/opensubtitles/OpenSubtitleService.kt'
+          ot = open(ok).read()
+          assert ot.count('getOSK().substrlng(55)') == 1
+          open(ok, 'w').write(ot.replace('getOSK().substrlng(55)', 'BuildConfig.VLC_OPEN_SUBTITLES_API_KEY'))
           gk = 'application/vlc-android/build.gradle.kts'
           gt = open(gk).read()
           assert gt.count('"$appIdVal.tv"') == 1
@@ -76,12 +80,16 @@ jobs:
           edit('application/app/build.gradle.kts', r'getByName\("release"\) \{\n            isMinifyEnabled = false', 'getByName("release") {\n            signingConfig = signingConfigs.getByName("debug")\n            applicationIdSuffix = ".bmo"\n            isMinifyEnabled = false')
           os.makedirs('libvlcjni/libvlc', exist_ok=True)
       - run: gradle :application:app:assembleDebug
+        env:
+          VLC_OPEN_SUBTITLES_API_KEY: ${{ secrets.OPEN_SUBTITLES_API_KEY }}
       - uses: actions/upload-artifact@v4
         with:
           name: BMO-apk
           path: application/app/build/outputs/apk/debug/*.apk
       - name: Release build (faster, not debuggable)
         continue-on-error: true
+        env:
+          VLC_OPEN_SUBTITLES_API_KEY: ${{ secrets.OPEN_SUBTITLES_API_KEY }}
         run: |
           sed -i '/abiFilters/d' application/app/build.gradle.kts
           gradle :application:app:assembleRelease
