@@ -62,6 +62,14 @@ index 0000000..228adae
 @@ -0,0 +1 @@
 +<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#00000000"/><corners android:radius="10dp"/></shape>
 \ No newline at end of file
+diff --git a/application/resources/src/main/res/drawable/bmo_splash_icon.xml b/application/resources/src/main/res/drawable/bmo_splash_icon.xml
+new file mode 100644
+index 0000000..4957ba6
+--- /dev/null
++++ b/application/resources/src/main/res/drawable/bmo_splash_icon.xml
+@@ -0,0 +1 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="288dp" android:height="288dp" android:viewportWidth="108" android:viewportHeight="108"><group android:translateX="27" android:translateY="27" android:scaleX="1.125" android:scaleY="1.125"><path android:fillColor="#6ABE45" android:pathData="M12,2h24q10,0 10,10v24q0,10 -10,10h-24q-10,0 -10,-10v-24q0,-10 10,-10z"/><path android:fillColor="#101218" android:pathData="M18,13L36,24L18,35z"/></group></vector>
+\ No newline at end of file
 diff --git a/application/resources/src/main/res/drawable/bmo_tab_indicator.xml b/application/resources/src/main/res/drawable/bmo_tab_indicator.xml
 new file mode 100644
 index 0000000..aaa396a
@@ -829,10 +837,10 @@ index f8827bd..a65cb67 100644
 \ No newline at end of file
 diff --git a/application/vlc-android/res/values-ar/bmo_strings.xml b/application/vlc-android/res/values-ar/bmo_strings.xml
 new file mode 100644
-index 0000000..b28f93a
+index 0000000..c632510
 --- /dev/null
 +++ b/application/vlc-android/res/values-ar/bmo_strings.xml
-@@ -0,0 +1,41 @@
+@@ -0,0 +1,47 @@
 +<resources>
 +    <string name="bmo_lyrics">كلمات</string>
 +    <string name="bmo_lyrics_loading">جاري تحميل الكلمات…</string>
@@ -873,13 +881,19 @@ index 0000000..b28f93a
 +    <string name="bmo_saved">اتحفظت في Pictures/BMO</string>
 +    <string name="bmo_save_failed">مقدرتش أحفظ الصورة</string>
 +    <string name="bmo_wrapped_open">افتح ذكرياتك</string>
++    <string name="bmo_next_in">الجاي: %1$s بعد %2$d ث</string>
++    <string name="bmo_now">دلوقتي</string>
++    <string name="bmo_skip_title">مدة القفزة</string>
++    <string name="bmo_streak">أيام متتالية</string>
++    <string name="bmo_active_days">أيام نشطة</string>
++    <string name="bmo_streak_line">سلسلة: %1$d يوم - أيام نشطة: %2$d</string>
 +</resources>
 diff --git a/application/vlc-android/res/values/bmo_strings.xml b/application/vlc-android/res/values/bmo_strings.xml
 new file mode 100644
-index 0000000..9a71dd4
+index 0000000..247170e
 --- /dev/null
 +++ b/application/vlc-android/res/values/bmo_strings.xml
-@@ -0,0 +1,41 @@
+@@ -0,0 +1,47 @@
 +<resources>
 +    <string name="bmo_lyrics">Lyrics</string>
 +    <string name="bmo_lyrics_loading">Loading lyrics…</string>
@@ -920,12 +934,27 @@ index 0000000..9a71dd4
 +    <string name="bmo_saved">Saved to Pictures/BMO</string>
 +    <string name="bmo_save_failed">Could not save the image</string>
 +    <string name="bmo_wrapped_open">Open your Memories</string>
++    <string name="bmo_next_in">Next: %1$s in %2$d s</string>
++    <string name="bmo_now">Now</string>
++    <string name="bmo_skip_title">Skip length</string>
++    <string name="bmo_streak">Day streak</string>
++    <string name="bmo_active_days">Active days</string>
++    <string name="bmo_streak_line">STREAK: %1$d DAYS - ACTIVE: %2$d DAYS</string>
 +</resources>
 diff --git a/application/vlc-android/res/values/styles.xml b/application/vlc-android/res/values/styles.xml
-index 5dada5c..882d26f 100644
+index 5dada5c..f8e559c 100644
 --- a/application/vlc-android/res/values/styles.xml
 +++ b/application/vlc-android/res/values/styles.xml
-@@ -573,8 +573,14 @@
+@@ -372,6 +372,8 @@
+     <style name="Theme.VLC.Transparent.NoUI" parent="Theme.VLC.Transparent">
+         <item name="android:windowIsTranslucent">true</item>
+         <item name="android:windowBackground">@android:color/transparent</item>
++        <item name="android:windowSplashScreenBackground">#101218</item>
++        <item name="android:windowSplashScreenAnimatedIcon">@drawable/bmo_splash_icon</item>
+         <item name="android:windowContentOverlay">@null</item>
+         <item name="android:windowNoTitle">true</item>
+         <item name="android:windowTranslucentStatus">true</item>
+@@ -573,8 +575,14 @@
          <item name="tabRippleColor">?attr/colorPrimary</item>
          <item name="tabMode">scrollable</item>
          <item name="tabIndicatorFullWidth">false</item>
@@ -942,7 +971,7 @@ index 5dada5c..882d26f 100644
      </style>
  
      <style name="Result.Title" parent="Base.TextAppearance.AppCompat.Subhead">
-@@ -689,7 +695,7 @@
+@@ -689,7 +697,7 @@
      </style>
  
      <style name="VLCCardView" parent="@style/Widget.MaterialComponents.CardView">
@@ -953,10 +982,10 @@ index 5dada5c..882d26f 100644
          <item name="android:clickable">true</item>
 diff --git a/application/vlc-android/src/org/videolan/vlc/BmoPlayCounter.kt b/application/vlc-android/src/org/videolan/vlc/BmoPlayCounter.kt
 new file mode 100644
-index 0000000..a4cecf6
+index 0000000..b4c0409
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/BmoPlayCounter.kt
-@@ -0,0 +1,41 @@
+@@ -0,0 +1,71 @@
 +package org.videolan.vlc
 +
 +import android.content.Context
@@ -971,6 +1000,35 @@ index 0000000..a4cecf6
 +
 +    fun count(ctx: Context, uri: String): Int = prefs(ctx).getInt(uri, 0)
 +
++    private var lastBucket = -1L
++    private val dayFormat get() = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
++
++    private fun days(ctx: Context): Set<String> = ctx.getSharedPreferences("bmo_days", Context.MODE_PRIVATE).getStringSet("d", emptySet()) ?: emptySet()
++
++    private fun markToday(ctx: Context) {
++        val bucket = System.currentTimeMillis() / 600000L
++        if (bucket == lastBucket) return
++        lastBucket = bucket
++        val today = dayFormat.format(java.util.Date())
++        val set = HashSet<String>(days(ctx))
++        if (set.add(today)) ctx.getSharedPreferences("bmo_days", Context.MODE_PRIVATE).edit().putStringSet("d", set).apply()
++    }
++
++    fun activeDays(ctx: Context): Int = days(ctx).size
++
++    fun streak(ctx: Context): Int {
++        val set = days(ctx)
++        val fmt = dayFormat
++        val cal = java.util.Calendar.getInstance()
++        if (!set.contains(fmt.format(cal.time))) cal.add(java.util.Calendar.DAY_OF_YEAR, -1)
++        var n = 0
++        while (set.contains(fmt.format(cal.time))) {
++            n++
++            cal.add(java.util.Calendar.DAY_OF_YEAR, -1)
++        }
++        return n
++    }
++
 +    fun attach(service: PlaybackService) {
 +        service.playlistManager.player.progress.observeForever { p ->
 +            try {
@@ -982,6 +1040,7 @@ index 0000000..a4cecf6
 +
 +    private fun onProgress(service: PlaybackService, time: Long, length: Long) {
 +        if (length <= 0L) return
++        markToday(service)
 +        val mw = service.currentMediaWrapper ?: return
 +        val k = mw.uri.toString()
 +        if (k != key) {
@@ -1411,13 +1470,21 @@ index 0000000..49aa301
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/BmoPlayerExtras.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoPlayerExtras.kt
 new file mode 100644
-index 0000000..cad7295
+index 0000000..606317e
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoPlayerExtras.kt
-@@ -0,0 +1,49 @@
+@@ -0,0 +1,144 @@
 +package org.videolan.vlc.gui.video
 +
++import android.content.Context
++import android.graphics.Color
++import android.graphics.drawable.GradientDrawable
++import android.view.Gravity
 +import android.view.View
++import android.view.ViewGroup
++import android.widget.FrameLayout
++import android.widget.LinearLayout
++import androidx.appcompat.app.AlertDialog
 +import android.widget.TextView
 +import org.videolan.vlc.R
 +
@@ -1447,11 +1514,24 @@ index 0000000..cad7295
 +            speed.text = label(1f)
 +            true
 +        }
++        val prefs = player.getSharedPreferences("bmo_player", Context.MODE_PRIVATE)
++        var skipSec = prefs.getInt("skip", 85)
++        skip?.text = "+" + skipSec + "s"
 +        skip?.setOnClickListener {
 +            val s = player.service ?: return@setOnClickListener
 +            val len = s.length
-+            val target = s.getTime() + 85000L
++            val target = s.getTime() + skipSec * 1000L
 +            s.seek(if (len > 0) minOf(target, len - 1000L) else target)
++        }
++        skip?.setOnLongClickListener {
++            val options = intArrayOf(30, 60, 85, 90, 120, 180)
++            AlertDialog.Builder(player).setTitle(R.string.bmo_skip_title)
++                .setItems(Array(options.size) { i -> options[i].toString() + " s" }) { _, i ->
++                    skipSec = options[i]
++                    prefs.edit().putInt("skip", skipSec).apply()
++                    skip.text = "+" + skipSec + "s"
++                }.show()
++            true
 +        }
 +        shot?.setOnClickListener { player.takeScreenshot() }
 +        lock?.setOnClickListener { player.toggleLock() }
@@ -1462,14 +1542,88 @@ index 0000000..cad7295
 +            org.videolan.vlc.media.MediaUtils.showSubtitleDownloaderDialogFragment(player, mw.uri, mw.title)
 +            true
 +        }
++
++        // "next episode" countdown
++        val content = player.findViewById<ViewGroup?>(android.R.id.content)
++        if (content != null) {
++            val old = content.findViewWithTag<View?>("bmo_next_overlay")
++            if (old != null) content.removeView(old)
++            val d = player.resources.displayMetrics.density
++            fun dp(v: Int) = (v * d).toInt()
++            val box = LinearLayout(player)
++            box.tag = "bmo_next_overlay"
++            box.orientation = LinearLayout.HORIZONTAL
++            box.gravity = Gravity.CENTER_VERTICAL
++            val bgShape = GradientDrawable()
++            bgShape.setColor(Color.parseColor("#E6101218"))
++            bgShape.cornerRadius = dp(18).toFloat()
++            box.background = bgShape
++            box.setPadding(dp(16), dp(10), dp(10), dp(10))
++            box.visibility = View.GONE
++            val msg = TextView(player)
++            msg.setTextColor(Color.WHITE)
++            msg.textSize = 14f
++            msg.maxLines = 1
++            msg.ellipsize = android.text.TextUtils.TruncateAt.END
++            msg.maxWidth = dp(320)
++            box.addView(msg)
++            fun action(text: String): TextView {
++                val t = TextView(player)
++                t.text = text
++                t.setTextColor(Color.parseColor("#6ABE45"))
++                t.textSize = 14f
++                t.setTypeface(null, android.graphics.Typeface.BOLD)
++                t.setPadding(dp(14), dp(6), dp(8), dp(6))
++                box.addView(t)
++                return t
++            }
++            val nowBtn = action(player.getString(R.string.bmo_now))
++            val cancelBtn = action(player.getString(android.R.string.cancel))
++            val lp = FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END)
++            lp.bottomMargin = dp(110)
++            lp.marginEnd = dp(24)
++            content.addView(box, lp)
++            var dismissedPos = -2
++            nowBtn.setOnClickListener {
++                box.visibility = View.GONE
++                player.service?.next()
++            }
++            cancelBtn.setOnClickListener {
++                val s = player.service
++                if (s != null) {
++                    dismissedPos = s.currentMediaPosition
++                    s.playlistManager.stopAfter = s.currentMediaPosition
++                }
++                box.visibility = View.GONE
++            }
++            val tick = object : Runnable {
++                override fun run() {
++                    if (player.isFinishing || player.isDestroyed) return
++                    val s = player.service
++                    var show = false
++                    if (s != null && s.isPlaying && s.hasNext() && s.length > 0L && s.currentMediaPosition != dismissedPos) {
++                        val left = s.length - s.getTime()
++                        if (left in 0L..8000L) {
++                            val next = s.playlistManager.getMedia(s.currentMediaPosition + 1)
++                            val name = if (next != null) next.title ?: "" else ""
++                            msg.text = player.getString(R.string.bmo_next_in, name, ((left + 999L) / 1000L).toInt())
++                            show = true
++                        }
++                    }
++                    box.visibility = if (show) View.VISIBLE else View.GONE
++                    box.postDelayed(this, 500)
++                }
++            }
++            box.postDelayed(tick, 1000)
++        }
 +    }
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/BmoStats.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoStats.kt
 new file mode 100644
-index 0000000..bb887ec
+index 0000000..808a62a
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoStats.kt
-@@ -0,0 +1,175 @@
+@@ -0,0 +1,182 @@
 +package org.videolan.vlc.gui.video
 +
 +import android.content.Context
@@ -1560,7 +1714,7 @@ index 0000000..bb887ec
 +
 +            val summary = LinearLayout(act)
 +            summary.orientation = LinearLayout.HORIZONTAL
-+            fun summaryCard(value: String, caption: String, margin: Boolean) {
++            fun summaryCard(into: LinearLayout, value: String, caption: String, margin: Boolean) {
 +                val c = LinearLayout(act)
 +                c.orientation = LinearLayout.VERTICAL
 +                c.gravity = Gravity.CENTER
@@ -1570,11 +1724,18 @@ index 0000000..bb887ec
 +                c.addView(label(caption, 12f, muted, false))
 +                val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
 +                if (margin) lp.marginEnd = dp(10)
-+                summary.addView(c, lp)
++                into.addView(c, lp)
 +            }
-+            summaryCard(hours(songs) + " h", act.getString(R.string.bmo_stats_songs_time), true)
-+            summaryCard(hours(videos) + " h", act.getString(R.string.bmo_stats_videos_time), false)
++            summaryCard(summary, hours(songs) + " h", act.getString(R.string.bmo_stats_songs_time), true)
++            summaryCard(summary, hours(videos) + " h", act.getString(R.string.bmo_stats_videos_time), false)
 +            root.addView(summary)
++            val summary2 = LinearLayout(act)
++            summary2.orientation = LinearLayout.HORIZONTAL
++            summaryCard(summary2, BmoPlayCounter.streak(act).toString(), act.getString(R.string.bmo_streak), true)
++            summaryCard(summary2, BmoPlayCounter.activeDays(act).toString(), act.getString(R.string.bmo_active_days), false)
++            val s2lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
++            s2lp.topMargin = dp(10)
++            root.addView(summary2, s2lp)
 +
 +            val dlgHolder = arrayOfNulls<AlertDialog>(1)
 +            val wrappedBtn = label(act.getString(R.string.bmo_wrapped_open), 15f, Color.parseColor("#101218"), true)
@@ -1647,10 +1808,10 @@ index 0000000..bb887ec
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/BmoWrapped.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoWrapped.kt
 new file mode 100644
-index 0000000..41a1719
+index 0000000..9fe1b8d
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoWrapped.kt
-@@ -0,0 +1,310 @@
+@@ -0,0 +1,318 @@
 +package org.videolan.vlc.gui.video
 +
 +import android.app.Activity
@@ -1844,6 +2005,14 @@ index 0000000..41a1719
 +        stripLp.topMargin = dp(24)
 +        stripLp.bottomMargin = dp(8)
 +        root.addView(strip, stripLp)
++        val streakLine = TextView(act)
++        streakLine.text = act.getString(R.string.bmo_streak_line, org.videolan.vlc.BmoPlayCounter.streak(act), org.videolan.vlc.BmoPlayCounter.activeDays(act))
++        streakLine.typeface = mono
++        streakLine.textSize = 12f
++        streakLine.letterSpacing = 0.1f
++        streakLine.setTextColor(Color.parseColor("#8A8A8A"))
++        streakLine.setPadding(0, dp(14), 0, 0)
++        root.addView(streakLine)
 +
 +        // ranked lists
 +        val accentViews = ArrayList<TextView>()
@@ -2220,7 +2389,7 @@ index 0000000..89556dc
 +    }
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt b/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt
-index 0dafe87..a79dd27 100644
+index 0dafe87..bdaec9e 100644
 --- a/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt
 @@ -24,7 +24,14 @@ import android.content.Context
@@ -2238,7 +2407,7 @@ index 0dafe87..a79dd27 100644
  import android.widget.TextView
  import androidx.core.content.ContextCompat
  import org.videolan.tools.KEY_AUDIO_SHOW_CHAPTER_BUTTONS
-@@ -38,6 +45,250 @@ import org.videolan.vlc.util.TextUtils
+@@ -38,6 +45,265 @@ import org.videolan.vlc.util.TextUtils
  
  class CoverMediaSwitcher(context: Context, attrs: AttributeSet) : AudioMediaSwitcher(context, attrs) {
  
@@ -2276,6 +2445,21 @@ index 0dafe87..a79dd27 100644
 +            }
 +        }
 +        disc.setLayerType(View.LAYER_TYPE_HARDWARE, null)
++        val gestures = android.view.GestureDetector(context, object : android.view.GestureDetector.SimpleOnGestureListener() {
++            override fun onDown(e: android.view.MotionEvent): Boolean = true
++
++            override fun onSingleTapConfirmed(e: android.view.MotionEvent): Boolean {
++                val s = PlaybackService.instance ?: return true
++                if (s.isPlaying) s.pause() else s.play()
++                return true
++            }
++
++            override fun onDoubleTap(e: android.view.MotionEvent): Boolean {
++                v.findViewById<View?>(R.id.lyrics_button)?.performClick()
++                return true
++            }
++        })
++        disc.setOnTouchListener { _, e -> gestures.onTouchEvent(e) }
 +        val anim = android.animation.ObjectAnimator.ofFloat(disc, View.ROTATION, 0f, 360f)
 +        anim.duration = 14000
 +        anim.repeatCount = android.animation.ValueAnimator.INFINITE
@@ -2489,7 +2673,7 @@ index 0dafe87..a79dd27 100644
      override val coverBitmapWidth: Int
          get() = if (width > 0) width else context.resources.displayMetrics.widthPixels
  
-@@ -98,7 +349,15 @@ class CoverMediaSwitcher(context: Context, attrs: AttributeSet) : AudioMediaSwit
+@@ -98,7 +364,15 @@ class CoverMediaSwitcher(context: Context, attrs: AttributeSet) : AudioMediaSwit
              if (Settings.listTitleEllipsize == 4) it.isSelected = true
          }
  
