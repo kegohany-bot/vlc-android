@@ -65,6 +65,9 @@ jobs:
               os.makedirs(V+'/drawable-nodpi', exist_ok=True)
               shutil.copy(bgs[0], V+'/drawable-nodpi/bmo_bg.'+e)
           open(V+'/mipmap-anydpi-v26/ic_launcher.xml','w').write(f'''<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/dark_background"/><foreground android:drawable="{fg}"/></adaptive-icon>''')
+          for pf in ['application/app/flavors/release/AndroidManifest.xml', 'application/vlc-android/AndroidManifest.xml']:
+              pt = open(pf).read()
+              open(pf, 'w').write(pt.replace('org.videolan.vlc.permission.', 'org.videolan.vlc.bmo.permission.'))
           edit('application/app/build.gradle.kts', r'multiDexEnabled = true', 'multiDexEnabled = true\n        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }')
           edit('application/app/build.gradle.kts', r'getByName\("release"\) \{\n            isMinifyEnabled = false', 'getByName("release") {\n            signingConfig = signingConfigs.getByName("debug")\n            applicationIdSuffix = ".bmo"\n            isMinifyEnabled = false')
           os.makedirs('libvlcjni/libvlc', exist_ok=True)
