@@ -623,7 +623,7 @@ index 4b4d6f5..837b00d 100644
              android:textAppearance="@style/VLC.Onboarding.Text"
              app:layout_constraintEnd_toEndOf="parent"
 diff --git a/application/vlc-android/res/layout/player_hud.xml b/application/vlc-android/res/layout/player_hud.xml
-index 1ba9c0f..26894c9 100644
+index 1ba9c0f..740fe7b 100644
 --- a/application/vlc-android/res/layout/player_hud.xml
 +++ b/application/vlc-android/res/layout/player_hud.xml
 @@ -237,6 +237,7 @@
@@ -707,7 +707,7 @@ index 1ba9c0f..26894c9 100644
                      android:background="?attr/selectableItemBackgroundBorderless"
                      android:clickable="true"
                      android:contentDescription="@string/play"
-@@ -486,14 +536,47 @@
+@@ -486,14 +536,62 @@
                      vlc:layout_constraintTop_toTopOf="@+id/player_overlay_play"
                      vlc:srcCompat="@drawable/ic_player_next" />
  
@@ -750,6 +750,21 @@ index 1ba9c0f..26894c9 100644
 +                        android:paddingEnd="9dp"
 +                        android:paddingBottom="4dp"
 +                        android:text="@string/bmo_lock"
++                        android:textColor="#6ABE45"
++                        android:textSize="12sp"
++                        android:textStyle="bold" />
++                <TextView
++                        android:id="@+id/bmo_sub"
++                        android:layout_width="wrap_content"
++                        android:layout_height="wrap_content"
++                        android:layout_marginStart="3dp"
++                        android:layout_marginEnd="3dp"
++                        android:background="@drawable/bmo_pill"
++                        android:paddingStart="9dp"
++                        android:paddingTop="4dp"
++                        android:paddingEnd="9dp"
++                        android:paddingBottom="4dp"
++                        android:text="@string/bmo_sub"
 +                        android:textColor="#6ABE45"
 +                        android:textSize="12sp"
 +                        android:textStyle="bold" />
@@ -837,10 +852,10 @@ index f8827bd..a65cb67 100644
 \ No newline at end of file
 diff --git a/application/vlc-android/res/values-ar/bmo_strings.xml b/application/vlc-android/res/values-ar/bmo_strings.xml
 new file mode 100644
-index 0000000..1a7492a
+index 0000000..e8e66f0
 --- /dev/null
 +++ b/application/vlc-android/res/values-ar/bmo_strings.xml
-@@ -0,0 +1,53 @@
+@@ -0,0 +1,60 @@
 +<resources>
 +    <string name="bmo_lyrics">كلمات</string>
 +    <string name="bmo_lyrics_loading">جاري تحميل الكلمات…</string>
@@ -893,13 +908,20 @@ index 0000000..1a7492a
 +    <string name="bmo_f_long">طويلة</string>
 +    <string name="bmo_f_short">قصيرة</string>
 +    <string name="bmo_count">%1$d عنصر</string>
++    <string name="bmo_backup">نسخة احتياطية</string>
++    <string name="bmo_restore">استرجاع</string>
++    <string name="bmo_backup_done">اتحفظت النسخة</string>
++    <string name="bmo_restore_done">اتسترجعت البيانات</string>
++    <string name="bmo_restore_failed">مقدرتش أقرا الملف</string>
++    <string name="bmo_sub">ترجمة±</string>
++    <string name="bmo_sub_delay">تأخير الترجمة</string>
 +</resources>
 diff --git a/application/vlc-android/res/values/bmo_strings.xml b/application/vlc-android/res/values/bmo_strings.xml
 new file mode 100644
-index 0000000..d58b91e
+index 0000000..7ac82d8
 --- /dev/null
 +++ b/application/vlc-android/res/values/bmo_strings.xml
-@@ -0,0 +1,53 @@
+@@ -0,0 +1,60 @@
 +<resources>
 +    <string name="bmo_lyrics">Lyrics</string>
 +    <string name="bmo_lyrics_loading">Loading lyrics…</string>
@@ -952,6 +974,13 @@ index 0000000..d58b91e
 +    <string name="bmo_f_long">Long</string>
 +    <string name="bmo_f_short">Short</string>
 +    <string name="bmo_count">%1$d items</string>
++    <string name="bmo_backup">Backup</string>
++    <string name="bmo_restore">Restore</string>
++    <string name="bmo_backup_done">Backup saved</string>
++    <string name="bmo_restore_done">Data restored</string>
++    <string name="bmo_restore_failed">Could not read the file</string>
++    <string name="bmo_sub">Sub</string>
++    <string name="bmo_sub_delay">Subtitle delay</string>
 +</resources>
 diff --git a/application/vlc-android/res/values/styles.xml b/application/vlc-android/res/values/styles.xml
 index 5dada5c..f8e559c 100644
@@ -1253,12 +1282,130 @@ index d91b75c..f42a059 100644
      }
  
  }
+diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/BmoBackup.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoBackup.kt
+new file mode 100644
+index 0000000..e5f695f
+--- /dev/null
++++ b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoBackup.kt
+@@ -0,0 +1,112 @@
++package org.videolan.vlc.gui.video
++
++import android.app.Activity
++import android.content.Context
++import android.content.Intent
++import android.widget.Toast
++import androidx.activity.result.ActivityResultLauncher
++import androidx.activity.result.contract.ActivityResultContracts
++import androidx.fragment.app.FragmentActivity
++import org.json.JSONArray
++import org.json.JSONObject
++import org.videolan.vlc.R
++
++/** Saves / restores BMO's own data (play counts, days, Memories settings, lyric offsets...) as a JSON file. */
++object BmoBackup {
++    private val files = listOf("bmo_plays", "bmo_days", "bmo_wrapped", "bmo_lyrics", "bmo_player", "bmo_dismissed")
++
++    private fun dump(ctx: Context): String {
++        val root = JSONObject()
++        for (name in files) {
++            val p = ctx.getSharedPreferences(name, Context.MODE_PRIVATE)
++            val o = JSONObject()
++            for (entry in p.all.entries) {
++                val v = entry.value
++                val e = JSONObject()
++                when (v) {
++                    is Int -> { e.put("t", "i"); e.put("v", v) }
++                    is Long -> { e.put("t", "l"); e.put("v", v) }
++                    is Float -> { e.put("t", "f"); e.put("v", v.toDouble()) }
++                    is Boolean -> { e.put("t", "b"); e.put("v", v) }
++                    is String -> { e.put("t", "s"); e.put("v", v) }
++                    is Set<*> -> { e.put("t", "set"); e.put("v", JSONArray(v.map { it.toString() })) }
++                    else -> continue
++                }
++                o.put(entry.key, e)
++            }
++            root.put(name, o)
++        }
++        return root.toString()
++    }
++
++    private fun load(ctx: Context, json: String) {
++        val root = JSONObject(json)
++        for (name in files) {
++            val o = root.optJSONObject(name) ?: continue
++            val ed = ctx.getSharedPreferences(name, Context.MODE_PRIVATE).edit()
++            val keys = o.keys()
++            while (keys.hasNext()) {
++                val k = keys.next()
++                val e = o.getJSONObject(k)
++                when (e.getString("t")) {
++                    "i" -> ed.putInt(k, e.getInt("v"))
++                    "l" -> ed.putLong(k, e.getLong("v"))
++                    "f" -> ed.putFloat(k, e.getDouble("v").toFloat())
++                    "b" -> ed.putBoolean(k, e.getBoolean("v"))
++                    "s" -> ed.putString(k, e.getString("v"))
++                    "set" -> {
++                        val arr = e.getJSONArray("v")
++                        val set = HashSet<String>()
++                        for (i in 0 until arr.length()) set.add(arr.getString(i))
++                        ed.putStringSet(k, set)
++                    }
++                }
++            }
++            ed.apply()
++        }
++    }
++
++    fun export(act: FragmentActivity) {
++        val holder = arrayOfNulls<ActivityResultLauncher<Intent>>(1)
++        val launcher = act.activityResultRegistry.register("bmo_backup_" + System.nanoTime(), ActivityResultContracts.StartActivityForResult()) { result ->
++            val uri = if (result.resultCode == Activity.RESULT_OK) result.data?.data else null
++            if (uri != null) {
++                try {
++                    act.contentResolver.openOutputStream(uri)?.use { it.write(dump(act).toByteArray()) }
++                    Toast.makeText(act, R.string.bmo_backup_done, Toast.LENGTH_SHORT).show()
++                } catch (e: Exception) {
++                    Toast.makeText(act, R.string.bmo_restore_failed, Toast.LENGTH_SHORT).show()
++                }
++            }
++            holder[0]?.unregister()
++        }
++        holder[0] = launcher
++        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
++        intent.addCategory(Intent.CATEGORY_OPENABLE)
++        intent.type = "application/json"
++        intent.putExtra(Intent.EXTRA_TITLE, "bmo-backup.json")
++        launcher.launch(intent)
++    }
++
++    fun restore(act: FragmentActivity) {
++        val holder = arrayOfNulls<ActivityResultLauncher<Intent>>(1)
++        val launcher = act.activityResultRegistry.register("bmo_restore_" + System.nanoTime(), ActivityResultContracts.StartActivityForResult()) { result ->
++            val uri = if (result.resultCode == Activity.RESULT_OK) result.data?.data else null
++            if (uri != null) {
++                try {
++                    val text = act.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: ""
++                    load(act, text)
++                    Toast.makeText(act, R.string.bmo_restore_done, Toast.LENGTH_SHORT).show()
++                } catch (e: Exception) {
++                    Toast.makeText(act, R.string.bmo_restore_failed, Toast.LENGTH_SHORT).show()
++                }
++            }
++            holder[0]?.unregister()
++        }
++        holder[0] = launcher
++        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
++        intent.addCategory(Intent.CATEGORY_OPENABLE)
++        intent.type = "*/*"
++        launcher.launch(intent)
++    }
++}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/BmoContinueRow.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoContinueRow.kt
 new file mode 100644
-index 0000000..930299b
+index 0000000..7af9aa1
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoContinueRow.kt
-@@ -0,0 +1,232 @@
+@@ -0,0 +1,242 @@
 +package org.videolan.vlc.gui.video
 +
 +import android.content.res.ColorStateList
@@ -1393,6 +1540,16 @@ index 0000000..930299b
 +                        emptyList<MediaWrapper>()
 +                    }
 +                }
++                val never = withContext(Dispatchers.IO) {
++                    try {
++                        val ml = Medialibrary.getInstance()
++                        val arr = if (audio) ml.getAudio(Medialibrary.SORT_PLAYCOUNT, true, false, false) else ml.getVideos(Medialibrary.SORT_PLAYCOUNT, true, false, false)
++                        arr.count { it.playCount == 0L && org.videolan.vlc.BmoPlayCounter.count(ctx, it.uri.toString()) == 0 }
++                    } catch (e: Exception) {
++                        0
++                    }
++                }
++                smart.text = if (never > 0) ctx.getString(R.string.bmo_smart) + " (" + never + ")" else ctx.getString(R.string.bmo_smart)
 +                if (items.isEmpty()) {
 +                    box.visibility = View.GONE
 +                } else {
@@ -1493,10 +1650,10 @@ index 0000000..930299b
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/BmoPlayerExtras.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoPlayerExtras.kt
 new file mode 100644
-index 0000000..fa5229a
+index 0000000..ded86ee
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoPlayerExtras.kt
-@@ -0,0 +1,154 @@
+@@ -0,0 +1,186 @@
 +package org.videolan.vlc.gui.video
 +
 +import android.content.Context
@@ -1567,6 +1724,38 @@ index 0000000..fa5229a
 +            true
 +        }
 +        shot?.setOnClickListener { player.takeScreenshot() }
++        root.findViewById<TextView?>(R.id.bmo_sub)?.setOnClickListener {
++            val s = player.service ?: return@setOnClickListener
++            val box = LinearLayout(player)
++            box.orientation = LinearLayout.VERTICAL
++            box.gravity = Gravity.CENTER_HORIZONTAL
++            box.setPadding(48, 32, 48, 8)
++            val value = TextView(player)
++            value.textSize = 26f
++            value.gravity = Gravity.CENTER
++            fun refresh() {
++                value.text = String.format(java.util.Locale.US, "%+.1f s", s.spuDelay / 1000000.0)
++            }
++            refresh()
++            box.addView(value)
++            val row = LinearLayout(player)
++            row.orientation = LinearLayout.HORIZONTAL
++            row.gravity = Gravity.CENTER
++            fun btn(text: String, delta: Long?) {
++                val b = android.widget.Button(player)
++                b.text = text
++                b.setOnClickListener {
++                    if (delta == null) s.setSpuDelay(0L) else s.setSpuDelay(s.spuDelay + delta)
++                    refresh()
++                }
++                row.addView(b)
++            }
++            btn("-0.5", -500000L)
++            btn("0", null)
++            btn("+0.5", 500000L)
++            box.addView(row)
++            AlertDialog.Builder(player).setTitle(R.string.bmo_sub_delay).setView(box).setPositiveButton(android.R.string.ok, null).show()
++        }
 +        lock?.setOnClickListener { player.toggleLock() }
 +        root.findViewById<TextView?>(R.id.bmo_mark)?.setOnClickListener { player.bookmark() }
 +        // long-press on the player's subtitle button: open the online subtitle search directly
@@ -1813,10 +2002,10 @@ index 0000000..bd04dbd
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/BmoStats.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoStats.kt
 new file mode 100644
-index 0000000..808a62a
+index 0000000..3f62b10
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoStats.kt
-@@ -0,0 +1,182 @@
+@@ -0,0 +1,196 @@
 +package org.videolan.vlc.gui.video
 +
 +import android.content.Context
@@ -1987,7 +2176,21 @@ index 0000000..808a62a
 +            val olp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
 +            olp.gravity = Gravity.END
 +            olp.topMargin = dp(16)
-+            root.addView(ok, olp)
++            val bottom = LinearLayout(act)
++            bottom.orientation = LinearLayout.HORIZONTAL
++            bottom.gravity = Gravity.END or Gravity.CENTER_VERTICAL
++            val backup = label(act.getString(R.string.bmo_backup), 14f, green, true)
++            backup.setPadding(dp(10), dp(8), dp(10), dp(8))
++            backup.setOnClickListener { BmoBackup.export(act) }
++            val restore = label(act.getString(R.string.bmo_restore), 14f, green, true)
++            restore.setPadding(dp(10), dp(8), dp(14), dp(8))
++            restore.setOnClickListener { BmoBackup.restore(act) }
++            bottom.addView(backup)
++            bottom.addView(restore)
++            bottom.addView(ok)
++            val blp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
++            blp.topMargin = dp(16)
++            root.addView(bottom, blp)
 +
 +            val scroll = ScrollView(act)
 +            scroll.addView(root)
