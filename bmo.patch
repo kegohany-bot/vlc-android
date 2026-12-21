@@ -864,10 +864,10 @@ index f8827bd..f01aab9 100644
 \ No newline at end of file
 diff --git a/application/vlc-android/res/values-ar/bmo_strings.xml b/application/vlc-android/res/values-ar/bmo_strings.xml
 new file mode 100644
-index 0000000..d6e51be
+index 0000000..88faf28
 --- /dev/null
 +++ b/application/vlc-android/res/values-ar/bmo_strings.xml
-@@ -0,0 +1,69 @@
+@@ -0,0 +1,74 @@
 +<resources>
 +    <string name="bmo_lyrics">كلمات</string>
 +    <string name="bmo_lyrics_loading">جاري تحميل الكلمات…</string>
@@ -936,6 +936,11 @@ index 0000000..d6e51be
 +    <string name="bmo_no_podcasts">لسه مفيش بودكاست. من قايمة الأغنية اختار «حدده كبودكاست».</string>
 +    <string name="bmo_episodes">%1$d حلقات · باقي %2$d</string>
 +    <string name="bmo_remove_podcast">شيله من البودكاست</string>
++    <string name="bmo_hide_finished">إخفاء اللي خلص</string>
++    <string name="bmo_mark_all_done">علّم الكل إنه خلص</string>
++    <string name="bmo_mark_all_undone">علّم الكل إنه ما خلصش</string>
++    <string name="bmo_pod_done">بودكاست خلصت</string>
++    <string name="bmo_pod_left">بودكاست باقية</string>
 +</resources>
 diff --git a/application/vlc-android/res/values/bmo_ids.xml b/application/vlc-android/res/values/bmo_ids.xml
 new file mode 100644
@@ -948,10 +953,10 @@ index 0000000..569bd22
 +</resources>
 diff --git a/application/vlc-android/res/values/bmo_strings.xml b/application/vlc-android/res/values/bmo_strings.xml
 new file mode 100644
-index 0000000..d61fa86
+index 0000000..20d5159
 --- /dev/null
 +++ b/application/vlc-android/res/values/bmo_strings.xml
-@@ -0,0 +1,69 @@
+@@ -0,0 +1,74 @@
 +<resources>
 +    <string name="bmo_lyrics">Lyrics</string>
 +    <string name="bmo_lyrics_loading">Loading lyrics…</string>
@@ -1020,6 +1025,11 @@ index 0000000..d61fa86
 +    <string name="bmo_no_podcasts">No podcasts yet. Open a track menu and choose Mark as podcast.</string>
 +    <string name="bmo_episodes">%1$d episodes · %2$d left</string>
 +    <string name="bmo_remove_podcast">Remove from podcasts</string>
++    <string name="bmo_hide_finished">Hide finished</string>
++    <string name="bmo_mark_all_done">Mark all finished</string>
++    <string name="bmo_mark_all_undone">Mark all unfinished</string>
++    <string name="bmo_pod_done">Podcasts finished</string>
++    <string name="bmo_pod_left">Podcasts left</string>
 +</resources>
 diff --git a/application/vlc-android/res/values/styles.xml b/application/vlc-android/res/values/styles.xml
 index 5dada5c..f8e559c 100644
@@ -1140,10 +1150,10 @@ index 0000000..2d2608a
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/BmoPodcasts.kt b/application/vlc-android/src/org/videolan/vlc/BmoPodcasts.kt
 new file mode 100644
-index 0000000..1a5dadc
+index 0000000..3f267df
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/BmoPodcasts.kt
-@@ -0,0 +1,97 @@
+@@ -0,0 +1,116 @@
 +package org.videolan.vlc
 +
 +import android.content.Context
@@ -1182,6 +1192,25 @@ index 0000000..1a5dadc
 +
 +    fun unmark(ctx: Context, uri: String) {
 +        prefs(ctx).edit().remove("p:" + uri).remove("d:" + uri).apply()
++    }
++
++    fun finishedCount(ctx: Context): Int {
++        var n = 0
++        for (e in prefs(ctx).all.entries) if (e.key.startsWith("d:") && e.value == true) n++
++        return n
++    }
++
++    fun unfinishedCount(ctx: Context): Int {
++        val all = prefs(ctx).all
++        var n = 0
++        for (e in all.entries) if (e.key.startsWith("p:") && all["d:" + e.key.substring(2)] != true) n++
++        return n
++    }
++
++    fun setAllDone(ctx: Context, uris: List<String>, done: Boolean) {
++        val ed = prefs(ctx).edit()
++        for (u in uris) if (done) ed.putBoolean("d:" + u, true) else ed.remove("d:" + u)
++        ed.apply()
 +    }
 +
 +    fun playlists(ctx: Context): List<String> {
@@ -1263,7 +1292,7 @@ index b291fe5..7d0ae3f 100644
              }
              return@withContext bob.build()
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/MainActivity.kt b/application/vlc-android/src/org/videolan/vlc/gui/MainActivity.kt
-index fc2f462..ccc511e 100644
+index fc2f462..e31dc79 100644
 --- a/application/vlc-android/src/org/videolan/vlc/gui/MainActivity.kt
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/MainActivity.kt
 @@ -25,6 +25,8 @@ import android.app.AlertDialog
@@ -1275,7 +1304,31 @@ index fc2f462..ccc511e 100644
  import android.view.KeyEvent
  import android.view.Menu
  import android.view.MenuItem
-@@ -230,8 +232,18 @@ class MainActivity : ContentActivity(),
+@@ -206,8 +208,23 @@ class MainActivity : ContentActivity(),
+     }
+ 
+ 
++    fun bmoRefreshBadge() {
++        val nav = findViewById<com.google.android.material.bottomnavigation.BottomNavigationView?>(R.id.navigation) ?: return
++        val n = org.videolan.vlc.BmoPodcasts.unfinishedCount(this)
++        if (n > 0) {
++            val b = nav.getOrCreateBadge(R.id.nav_playlists)
++            b.number = n
++            b.isVisible = true
++            b.backgroundColor = android.graphics.Color.parseColor("#6ABE45")
++            b.badgeTextColor = android.graphics.Color.parseColor("#101218")
++        } else {
++            nav.removeBadge(R.id.nav_playlists)
++        }
++    }
++
+     override fun onResume() {
+         super.onResume()
++        bmoRefreshBadge()
+         //Only the partial permission is granted for Android 11+
+         if (!settings.getBoolean(PERMISSION_NEVER_ASK, false) && settings.getLong(PERMISSION_NEXT_ASK, 0L) < System.currentTimeMillis() && Permissions.canReadStorage(this) && !Permissions.hasAllAccess(this)) {
+             UiTools.snackerMessageInfinite(this, getString(R.string.partial_content))?.setAction(R.string.more) {
+@@ -230,8 +247,18 @@ class MainActivity : ContentActivity(),
      }
  
  
@@ -1307,7 +1360,7 @@ index 83fb864..ccb8a02 100644
          val coordinator = view.rootView.findViewById<CoordinatorLayout>(R.id.coordinator)
          val fab = view.rootView.findViewById<FloatingActionButton>(R.id.fab)
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlayer.kt b/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlayer.kt
-index d72478d..5f90ad8 100644
+index d72478d..57bf63a 100644
 --- a/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlayer.kt
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlayer.kt
 @@ -180,6 +180,8 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
@@ -1328,7 +1381,7 @@ index d72478d..5f90ad8 100644
          binding.songSubtitle?.text = if (!chapter.isNullOrEmpty()) TextUtils.separatedString(playlistModel.title, playlistModel.artist) else TextUtils.separatedString(playlistModel.artist, playlistModel.album)
          binding.songTitle?.isSelected = true
          binding.songSubtitle?.isSelected = true
-@@ -629,6 +631,23 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
+@@ -629,6 +631,24 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
       */
      private fun updateProgress(progress: PlaybackProgress) {
          if (playlistModel.currentMediaPosition == -1) return
@@ -1339,7 +1392,8 @@ index d72478d..5f90ad8 100644
 +            val bmoArtist = playlistModel.artist
 +            val bmoLen = progress.length
 +            val bmoMetered = try { (appCtx.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager).isActiveNetworkMetered } catch (e: Exception) { false }
-+            viewLifecycleOwner.lifecycleScope.launch { org.videolan.vlc.gui.view.BmoLyrics.load(appCtx, bmoTitle, bmoArtist, bmoLen, !bmoMetered) }
++            val bmoPod = PlaybackService.instance?.currentMediaWrapper?.let { org.videolan.vlc.BmoPodcasts.isPodcast(appCtx, it.uri.toString()) } == true
++            if (!bmoPod) viewLifecycleOwner.lifecycleScope.launch { org.videolan.vlc.gui.view.BmoLyrics.load(appCtx, bmoTitle, bmoArtist, bmoLen, !bmoMetered) }
 +        }
 +        val bmoLine = org.videolan.vlc.gui.view.BmoLyrics.lineAt(playlistModel.title, progress.time)
 +        if (bmoLine != null) {
@@ -1399,10 +1453,10 @@ index 899cd99..8047340 100644
                  val i = Intent(activity, HeaderMediaListActivity::class.java)
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/audio/BmoPodcastFragment.kt b/application/vlc-android/src/org/videolan/vlc/gui/audio/BmoPodcastFragment.kt
 new file mode 100644
-index 0000000..91dc9d6
+index 0000000..135129c
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/audio/BmoPodcastFragment.kt
-@@ -0,0 +1,249 @@
+@@ -0,0 +1,303 @@
 +package org.videolan.vlc.gui.audio
 +
 +import android.graphics.Color
@@ -1436,6 +1490,10 @@ index 0000000..91dc9d6
 +/** The Podcasts section: episodes (with "mark as finished") and the podcast playlists. */
 +class BmoPodcastFragment : Fragment() {
 +    private var tab = 0
++    private var hideDone = false
++    private var speed = 1.0f
++    private lateinit var speedChip: TextView
++    private lateinit var hideChip: TextView
 +    private var filter: String? = null
 +    private var episodes: List<MediaWrapper> = emptyList()
 +    private val tabViews = ArrayList<TextView>()
@@ -1477,6 +1535,35 @@ index 0000000..91dc9d6
 +            tabViews.add(t)
 +        }
 +        root.addView(bar)
++        val ui = ctx.getSharedPreferences("bmo_podcast_ui", android.content.Context.MODE_PRIVATE)
++        hideDone = ui.getBoolean("hide", false)
++        speed = ui.getFloat("speed", 1.0f)
++        val opts = LinearLayout(ctx)
++        opts.orientation = LinearLayout.HORIZONTAL
++        opts.setPadding(dp(16), 0, dp(16), dp(6))
++        speedChip = TextView(ctx)
++        hideChip = TextView(ctx)
++        for (c in listOf(speedChip, hideChip)) {
++            c.textSize = 13f
++            c.setTypeface(null, android.graphics.Typeface.BOLD)
++            c.setPadding(dp(14), dp(6), dp(14), dp(6))
++            val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
++            lp.marginEnd = dp(8)
++            opts.addView(c, lp)
++        }
++        speedChip.setOnClickListener {
++            val all = floatArrayOf(1.0f, 1.25f, 1.5f, 1.75f, 2.0f)
++            val i = all.indexOfFirst { kotlin.math.abs(it - speed) < 0.01f }
++            speed = all[(i + 1) % all.size]
++            ui.edit().putFloat("speed", speed).apply()
++            render()
++        }
++        hideChip.setOnClickListener {
++            hideDone = !hideDone
++            ui.edit().putBoolean("hide", hideDone).apply()
++            render()
++        }
++        root.addView(opts)
 +        val scroll = ScrollView(ctx)
 +        content = LinearLayout(ctx)
 +        content.orientation = LinearLayout.VERTICAL
@@ -1525,6 +1612,13 @@ index 0000000..91dc9d6
 +            tabViews[i].background = pill(i == tab)
 +            tabViews[i].setTextColor(if (i == tab) Color.parseColor("#101218") else attrColor(android.R.attr.textColorPrimary))
 +        }
++        speedChip.text = speed.toString().removeSuffix(".0") + "x"
++        speedChip.background = pill(true)
++        speedChip.setTextColor(Color.parseColor("#101218"))
++        hideChip.text = getString(R.string.bmo_hide_finished)
++        hideChip.background = pill(hideDone)
++        hideChip.setTextColor(if (hideDone) Color.parseColor("#101218") else attrColor(android.R.attr.textColorPrimary))
++        (activity as? org.videolan.vlc.gui.MainActivity)?.bmoRefreshBadge()
 +        content.removeAllViews()
 +        if (episodes.isEmpty()) {
 +            val t = TextView(ctx)
@@ -1553,7 +1647,7 @@ index 0000000..91dc9d6
 +
 +    private fun renderTracks(ctx: android.content.Context) {
 +        val f = filter
-+        val list = episodes.filter { f == null || BmoPodcasts.playlistOf(ctx, it.uri.toString()) == f }
++        val list = episodes.filter { (f == null || BmoPodcasts.playlistOf(ctx, it.uri.toString()) == f) && !(hideDone && BmoPodcasts.isDone(ctx, it.uri.toString())) }
 +            .sortedWith(compareBy<MediaWrapper>({ BmoPodcasts.isDone(ctx, it.uri.toString()) }, { it.title ?: "" }))
 +        if (f != null) {
 +            val back = TextView(ctx)
@@ -1591,7 +1685,8 @@ index 0000000..91dc9d6
 +            title.ellipsize = TextUtils.TruncateAt.END
 +            texts.addView(title)
 +            val sub = TextView(ctx)
-+            sub.text = BmoPodcasts.playlistOf(ctx, uri) ?: ""
++            val leftMin = if (ep.length > 0) ((ep.length - ep.displayTime) / 60000L).toInt().coerceAtLeast(0) else -1
++            sub.text = (BmoPodcasts.playlistOf(ctx, uri) ?: "") + (if (leftMin >= 0 && !done) " - " + getString(R.string.bmo_left, leftMin) else "")
 +            sub.textSize = 12f
 +            sub.setTextColor(secondary)
 +            sub.maxLines = 1
@@ -1610,7 +1705,12 @@ index 0000000..91dc9d6
 +                render()
 +            }
 +            r.addView(action)
-+            r.setOnClickListener { MediaUtils.openList(activity, list, i, false) }
++            r.setOnClickListener {
++                MediaUtils.openList(activity, list, i, false)
++                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
++                    try { org.videolan.vlc.PlaybackService.instance?.setRate(speed, false) } catch (e: Throwable) {}
++                }, 800)
++            }
 +            r.setOnLongClickListener {
 +                AlertDialog.Builder(requireActivity()).setItems(arrayOf(getString(R.string.bmo_remove_podcast))) { _, _ ->
 +                    BmoPodcasts.unmark(ctx, uri)
@@ -1647,6 +1747,14 @@ index 0000000..91dc9d6
 +                filter = entry.key
 +                tab = 0
 +                render()
++            }
++            r.setOnLongClickListener {
++                val uris = entry.value.map { it.uri.toString() }
++                AlertDialog.Builder(requireActivity()).setItems(arrayOf(getString(R.string.bmo_mark_all_done), getString(R.string.bmo_mark_all_undone))) { _, which ->
++                    BmoPodcasts.setAllDone(ctx, uris, which == 0)
++                    render()
++                }.show()
++                true
 +            }
 +            content.addView(r)
 +        }
@@ -2492,10 +2600,10 @@ index 0000000..bd04dbd
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/BmoStats.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoStats.kt
 new file mode 100644
-index 0000000..3f62b10
+index 0000000..f0255d5
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoStats.kt
-@@ -0,0 +1,196 @@
+@@ -0,0 +1,204 @@
 +package org.videolan.vlc.gui.video
 +
 +import android.content.Context
@@ -2517,6 +2625,7 @@ index 0000000..3f62b10
 +import org.videolan.medialibrary.interfaces.Medialibrary
 +import org.videolan.medialibrary.interfaces.media.MediaWrapper
 +import org.videolan.vlc.BmoPlayCounter
++import org.videolan.vlc.BmoPodcasts
 +import org.videolan.vlc.R
 +import org.videolan.vlc.gui.view.BmoTitles
 +
@@ -2608,6 +2717,13 @@ index 0000000..3f62b10
 +            val s2lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
 +            s2lp.topMargin = dp(10)
 +            root.addView(summary2, s2lp)
++            val summary3 = LinearLayout(act)
++            summary3.orientation = LinearLayout.HORIZONTAL
++            summaryCard(summary3, BmoPodcasts.finishedCount(act).toString(), act.getString(R.string.bmo_pod_done), true)
++            summaryCard(summary3, BmoPodcasts.unfinishedCount(act).toString(), act.getString(R.string.bmo_pod_left), false)
++            val s3lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
++            s3lp.topMargin = dp(10)
++            root.addView(summary3, s3lp)
 +
 +            val dlgHolder = arrayOfNulls<AlertDialog>(1)
 +            val wrappedBtn = label(act.getString(R.string.bmo_wrapped_open), 15f, Color.parseColor("#101218"), true)
