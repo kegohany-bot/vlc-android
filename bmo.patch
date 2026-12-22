@@ -99,6 +99,46 @@ index 0000000..d47a802
 +    <path android:pathData="M50,50 m-2.6,0 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0" android:fillColor="#DADDE6"/>
 +</vector>
 \ No newline at end of file
+diff --git a/application/resources/src/main/res/drawable/bmo_w_next.xml b/application/resources/src/main/res/drawable/bmo_w_next.xml
+new file mode 100644
+index 0000000..a203a9c
+--- /dev/null
++++ b/application/resources/src/main/res/drawable/bmo_w_next.xml
+@@ -0,0 +1 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M6,18l8.5,-6L6,6v12zM16,6v12h2V6h-2z"/></vector>
+\ No newline at end of file
+diff --git a/application/resources/src/main/res/drawable/bmo_w_pause.xml b/application/resources/src/main/res/drawable/bmo_w_pause.xml
+new file mode 100644
+index 0000000..8a86241
+--- /dev/null
++++ b/application/resources/src/main/res/drawable/bmo_w_pause.xml
+@@ -0,0 +1 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M6,19h4V5H6v14zm8,-14v14h4V5h-4z"/></vector>
+\ No newline at end of file
+diff --git a/application/resources/src/main/res/drawable/bmo_w_play.xml b/application/resources/src/main/res/drawable/bmo_w_play.xml
+new file mode 100644
+index 0000000..5960e31
+--- /dev/null
++++ b/application/resources/src/main/res/drawable/bmo_w_play.xml
+@@ -0,0 +1 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M8,5v14l11,-7z"/></vector>
+\ No newline at end of file
+diff --git a/application/resources/src/main/res/drawable/bmo_w_prev.xml b/application/resources/src/main/res/drawable/bmo_w_prev.xml
+new file mode 100644
+index 0000000..5b8daf1
+--- /dev/null
++++ b/application/resources/src/main/res/drawable/bmo_w_prev.xml
+@@ -0,0 +1 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M6,6h2v12H6zm3.5,6l8.5,6V6z"/></vector>
+\ No newline at end of file
+diff --git a/application/resources/src/main/res/drawable/bmo_widget_bg.xml b/application/resources/src/main/res/drawable/bmo_widget_bg.xml
+new file mode 100644
+index 0000000..75f8b2f
+--- /dev/null
++++ b/application/resources/src/main/res/drawable/bmo_widget_bg.xml
+@@ -0,0 +1 @@
++<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#F2101218"/><corners android:radius="22dp"/></shape>
+\ No newline at end of file
 diff --git a/application/resources/src/main/res/drawable/ic_bmo_podcast.xml b/application/resources/src/main/res/drawable/ic_bmo_podcast.xml
 new file mode 100644
 index 0000000..e7e1969
@@ -351,6 +391,28 @@ index 27f8779..46c7820 100644
 -</vector>
 +<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48"><path android:fillColor="#6ABE45" android:pathData="M12,2h24q10,0 10,10v24q0,10 -10,10h-24q-10,0 -10,-10v-24q0,-10 10,-10z"/><path android:fillColor="#101218" android:pathData="M18,13L36,24L18,35z"/></vector>
 \ No newline at end of file
+diff --git a/application/vlc-android/AndroidManifest.xml b/application/vlc-android/AndroidManifest.xml
+index 1ccfff8..75258db 100644
+--- a/application/vlc-android/AndroidManifest.xml
++++ b/application/vlc-android/AndroidManifest.xml
+@@ -1083,6 +1083,17 @@
+                 android:name="android.appwidget.provider"
+                 android:resource="@xml/widget_provider_w"/>
+         </receiver>
++        <receiver
++            android:name=".widget.BmoNowWidget"
++            android:exported="false"
++            android:label="@string/bmo_widget_name">
++            <intent-filter>
++                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
++            </intent-filter>
++            <meta-data
++                android:name="android.appwidget.provider"
++                android:resource="@xml/bmo_widget_info"/>
++        </receiver>
+         <receiver
+             android:name=".widget.VLCAppWidgetProviderBlack"
+             android:exported="false"
 diff --git a/application/vlc-android/res/layout/activity_onboarding.xml b/application/vlc-android/res/layout/activity_onboarding.xml
 index 814a6a1..6000460 100644
 --- a/application/vlc-android/res/layout/activity_onboarding.xml
@@ -436,6 +498,83 @@ index 6c6f2f2..de5581e 100644
                      android:background="?attr/audio_header_divider"
                      app:layout_constraintBottom_toBottomOf="parent"
                      app:layout_constraintLeft_toLeftOf="parent"
+diff --git a/application/vlc-android/res/layout/bmo_widget.xml b/application/vlc-android/res/layout/bmo_widget.xml
+new file mode 100644
+index 0000000..9bc489a
+--- /dev/null
++++ b/application/vlc-android/res/layout/bmo_widget.xml
+@@ -0,0 +1,71 @@
++<?xml version="1.0" encoding="utf-8"?>
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++        android:layout_width="match_parent"
++        android:layout_height="match_parent"
++        android:background="@drawable/bmo_widget_bg"
++        android:gravity="center_vertical"
++        android:orientation="horizontal"
++        android:padding="12dp">
++
++    <LinearLayout
++            android:id="@+id/bmo_w_text"
++            android:layout_width="0dp"
++            android:layout_height="wrap_content"
++            android:layout_weight="1"
++            android:orientation="vertical">
++
++        <TextView
++                android:id="@+id/bmo_w_tag"
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:textColor="#6ABE45"
++                android:textSize="10sp"
++                android:textStyle="bold" />
++
++        <TextView
++                android:id="@+id/bmo_w_title"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:ellipsize="end"
++                android:maxLines="1"
++                android:textColor="#FFFFFF"
++                android:textSize="15sp"
++                android:textStyle="bold" />
++
++        <TextView
++                android:id="@+id/bmo_w_artist"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:ellipsize="end"
++                android:maxLines="1"
++                android:textColor="#A6ABBB"
++                android:textSize="12sp" />
++    </LinearLayout>
++    <ImageButton
++            android:id="@+id/bmo_w_prev"
++            android:layout_width="44dp"
++            android:layout_height="44dp"
++            android:background="@null"
++            android:contentDescription="@null"
++            android:padding="10dp"
++            android:scaleType="fitCenter"
++            android:src="@drawable/bmo_w_prev" />
++    <ImageButton
++            android:id="@+id/bmo_w_play"
++            android:layout_width="44dp"
++            android:layout_height="44dp"
++            android:background="@null"
++            android:contentDescription="@null"
++            android:padding="10dp"
++            android:scaleType="fitCenter"
++            android:src="@drawable/bmo_w_play" />
++    <ImageButton
++            android:id="@+id/bmo_w_next"
++            android:layout_width="44dp"
++            android:layout_height="44dp"
++            android:background="@null"
++            android:contentDescription="@null"
++            android:padding="10dp"
++            android:scaleType="fitCenter"
++            android:src="@drawable/bmo_w_next" />
++</LinearLayout>
 diff --git a/application/vlc-android/res/layout/browser_item.xml b/application/vlc-android/res/layout/browser_item.xml
 index 15eb5a1..153a53b 100644
 --- a/application/vlc-android/res/layout/browser_item.xml
@@ -838,10 +977,15 @@ index 5288e56..ebe63cb 100644
                          android:src="@{cover}"
                          tools:src="@tools:sample/backgrounds/scenic"
 diff --git a/application/vlc-android/res/menu/bottom_navigation.xml b/application/vlc-android/res/menu/bottom_navigation.xml
-index f8827bd..f01aab9 100644
+index f8827bd..0fa0308 100644
 --- a/application/vlc-android/res/menu/bottom_navigation.xml
 +++ b/application/vlc-android/res/menu/bottom_navigation.xml
-@@ -37,15 +37,16 @@
+@@ -33,19 +33,20 @@
+             android:icon="@drawable/ic_video" />
+     <item
+             android:id="@+id/nav_audio"
+-            android:title="@string/audio"
++            android:title="@string/bmo_music"
              android:icon="@drawable/ic_menu_audio" />
      <item
              android:id="@+id/nav_directories"
@@ -864,10 +1008,10 @@ index f8827bd..f01aab9 100644
 \ No newline at end of file
 diff --git a/application/vlc-android/res/values-ar/bmo_strings.xml b/application/vlc-android/res/values-ar/bmo_strings.xml
 new file mode 100644
-index 0000000..88faf28
+index 0000000..441239c
 --- /dev/null
 +++ b/application/vlc-android/res/values-ar/bmo_strings.xml
-@@ -0,0 +1,74 @@
+@@ -0,0 +1,79 @@
 +<resources>
 +    <string name="bmo_lyrics">كلمات</string>
 +    <string name="bmo_lyrics_loading">جاري تحميل الكلمات…</string>
@@ -941,6 +1085,11 @@ index 0000000..88faf28
 +    <string name="bmo_mark_all_undone">علّم الكل إنه ما خلصش</string>
 +    <string name="bmo_pod_done">بودكاست خلصت</string>
 +    <string name="bmo_pod_left">بودكاست باقية</string>
++    <string name="bmo_music">موسيقى</string>
++    <string name="bmo_share_card">مشاركة ككارت</string>
++    <string name="bmo_widget_name">BMO - التشغيل الحالي</string>
++    <string name="bmo_podcast_tag">بودكاست</string>
++    <string name="bmo_nothing_playing">مفيش حاجة شغالة</string>
 +</resources>
 diff --git a/application/vlc-android/res/values/bmo_ids.xml b/application/vlc-android/res/values/bmo_ids.xml
 new file mode 100644
@@ -953,10 +1102,10 @@ index 0000000..569bd22
 +</resources>
 diff --git a/application/vlc-android/res/values/bmo_strings.xml b/application/vlc-android/res/values/bmo_strings.xml
 new file mode 100644
-index 0000000..20d5159
+index 0000000..fb702a9
 --- /dev/null
 +++ b/application/vlc-android/res/values/bmo_strings.xml
-@@ -0,0 +1,74 @@
+@@ -0,0 +1,79 @@
 +<resources>
 +    <string name="bmo_lyrics">Lyrics</string>
 +    <string name="bmo_lyrics_loading">Loading lyrics…</string>
@@ -1030,6 +1179,11 @@ index 0000000..20d5159
 +    <string name="bmo_mark_all_undone">Mark all unfinished</string>
 +    <string name="bmo_pod_done">Podcasts finished</string>
 +    <string name="bmo_pod_left">Podcasts left</string>
++    <string name="bmo_music">Music</string>
++    <string name="bmo_share_card">Share as card</string>
++    <string name="bmo_widget_name">BMO now playing</string>
++    <string name="bmo_podcast_tag">PODCAST</string>
++    <string name="bmo_nothing_playing">Nothing playing</string>
 +</resources>
 diff --git a/application/vlc-android/res/values/styles.xml b/application/vlc-android/res/values/styles.xml
 index 5dada5c..f8e559c 100644
@@ -1070,6 +1224,20 @@ index 5dada5c..f8e559c 100644
          <item name="background">?attr/card_background</item>
          <item name="android:foreground">?android:attr/selectableItemBackground</item>
          <item name="android:clickable">true</item>
+diff --git a/application/vlc-android/res/xml/bmo_widget_info.xml b/application/vlc-android/res/xml/bmo_widget_info.xml
+new file mode 100644
+index 0000000..c2f9357
+--- /dev/null
++++ b/application/vlc-android/res/xml/bmo_widget_info.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
++        android:initialLayout="@layout/bmo_widget"
++        android:minHeight="70dp"
++        android:minWidth="250dp"
++        android:resizeMode="horizontal"
++        android:updatePeriodMillis="0"
++        android:widgetCategory="home_screen" />
 diff --git a/application/vlc-android/src/org/videolan/vlc/BmoPlayCounter.kt b/application/vlc-android/src/org/videolan/vlc/BmoPlayCounter.kt
 new file mode 100644
 index 0000000..2d2608a
@@ -1271,7 +1439,7 @@ index 0000000..3f267df
 +    }
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/PlaybackService.kt b/application/vlc-android/src/org/videolan/vlc/PlaybackService.kt
-index b291fe5..7d0ae3f 100644
+index b291fe5..443229b 100644
 --- a/application/vlc-android/src/org/videolan/vlc/PlaybackService.kt
 +++ b/application/vlc-android/src/org/videolan/vlc/PlaybackService.kt
 @@ -749,6 +749,7 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
@@ -1291,6 +1459,14 @@ index b291fe5..7d0ae3f 100644
                  }
              }
              return@withContext bob.build()
+@@ -1418,6 +1419,7 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
+     }
+ 
+     private fun updateWidget() {
++        try { org.videolan.vlc.widget.BmoNowWidget.refresh(this) } catch (e: Throwable) { }
+         if (widget != 0 && !isVideoPlaying) {
+             updateWidgetState()
+         }
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/MainActivity.kt b/application/vlc-android/src/org/videolan/vlc/gui/MainActivity.kt
 index fc2f462..e31dc79 100644
 --- a/application/vlc-android/src/org/videolan/vlc/gui/MainActivity.kt
@@ -1424,39 +1600,42 @@ index 8dacd54..ba5df8a 100644
                  }
              }
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/audio/BaseAudioBrowser.kt b/application/vlc-android/src/org/videolan/vlc/gui/audio/BaseAudioBrowser.kt
-index 899cd99..8047340 100644
+index 899cd99..9c0098e 100644
 --- a/application/vlc-android/src/org/videolan/vlc/gui/audio/BaseAudioBrowser.kt
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/audio/BaseAudioBrowser.kt
-@@ -96,6 +96,7 @@ import org.videolan.vlc.util.ContextOption.CTX_DELETE
+@@ -96,6 +96,8 @@ import org.videolan.vlc.util.ContextOption.CTX_DELETE
  import org.videolan.vlc.util.ContextOption.CTX_FAV_ADD
  import org.videolan.vlc.util.ContextOption.CTX_FAV_REMOVE
  import org.videolan.vlc.util.ContextOption.CTX_GO_TO_ALBUM
 +import org.videolan.vlc.util.ContextOption.CTX_MARK_PODCAST
++import org.videolan.vlc.util.ContextOption.CTX_SHARE_CARD
  import org.videolan.vlc.util.ContextOption.CTX_GO_TO_ALBUM_ARTIST
  import org.videolan.vlc.util.ContextOption.CTX_GO_TO_ARTIST
  import org.videolan.vlc.util.ContextOption.CTX_GO_TO_FOLDER
-@@ -455,6 +456,7 @@ abstract class BaseAudioBrowser<T : MedialibraryViewModel> : MediaBrowserFragmen
+@@ -455,6 +457,8 @@ abstract class BaseAudioBrowser<T : MedialibraryViewModel> : MediaBrowserFragmen
          val flags: FlagSet<ContextOption> = when (item.itemType) {
              MediaLibraryItem.TYPE_MEDIA -> {
                  createCtxTrackFlags().apply {
 +                    add(CTX_MARK_PODCAST)
++                    add(CTX_SHARE_CARD)
                      if ((item as? MediaWrapper)?.isFavorite == true) add(CTX_FAV_REMOVE) else add(CTX_FAV_ADD)
                      if ((item as? MediaWrapper)?.artistId != (item as? MediaWrapper)?.albumArtistId) add(CTX_GO_TO_ALBUM_ARTIST)
                  }
-@@ -526,6 +528,7 @@ abstract class BaseAudioBrowser<T : MedialibraryViewModel> : MediaBrowserFragmen
+@@ -526,6 +530,8 @@ abstract class BaseAudioBrowser<T : MedialibraryViewModel> : MediaBrowserFragmen
                      }.toList(), 0)
                  }
              }
++            CTX_SHARE_CARD -> (media as? MediaWrapper)?.let { mw -> org.videolan.vlc.gui.view.BmoShare.card(requireActivity(), mw) }
 +            CTX_MARK_PODCAST -> (media as? MediaWrapper)?.let { mw -> org.videolan.vlc.BmoPodcasts.markFlow(requireActivity(), mw) { getCurrentAdapter()?.notifyDataSetChanged() } }
              CTX_INFORMATION -> showInfoDialog(media)
              CTX_GO_TO_ALBUM -> lifecycleScope.launch(Dispatchers.IO) {
                  val i = Intent(activity, HeaderMediaListActivity::class.java)
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/audio/BmoPodcastFragment.kt b/application/vlc-android/src/org/videolan/vlc/gui/audio/BmoPodcastFragment.kt
 new file mode 100644
-index 0000000..135129c
+index 0000000..77f5d68
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/audio/BmoPodcastFragment.kt
-@@ -0,0 +1,303 @@
+@@ -0,0 +1,307 @@
 +package org.videolan.vlc.gui.audio
 +
 +import android.graphics.Color
@@ -1712,9 +1891,13 @@ index 0000000..135129c
 +                }, 800)
 +            }
 +            r.setOnLongClickListener {
-+                AlertDialog.Builder(requireActivity()).setItems(arrayOf(getString(R.string.bmo_remove_podcast))) { _, _ ->
-+                    BmoPodcasts.unmark(ctx, uri)
-+                    reload()
++                AlertDialog.Builder(requireActivity()).setItems(arrayOf(getString(R.string.bmo_remove_podcast), getString(R.string.bmo_share_card))) { _, which ->
++                    if (which == 0) {
++                        BmoPodcasts.unmark(ctx, uri)
++                        reload()
++                    } else {
++                        org.videolan.vlc.gui.view.BmoShare.card(requireActivity(), ep)
++                    }
 +                }.show()
 +                true
 +            }
@@ -1761,21 +1944,23 @@ index 0000000..135129c
 +    }
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/dialogs/ContextSheet.kt b/application/vlc-android/src/org/videolan/vlc/gui/dialogs/ContextSheet.kt
-index 373c09f..979b57e 100644
+index 373c09f..9482cad 100644
 --- a/application/vlc-android/src/org/videolan/vlc/gui/dialogs/ContextSheet.kt
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/dialogs/ContextSheet.kt
-@@ -59,6 +59,7 @@ import org.videolan.vlc.util.ContextOption.CTX_FAV_EDIT
+@@ -59,6 +59,8 @@ import org.videolan.vlc.util.ContextOption.CTX_FAV_EDIT
  import org.videolan.vlc.util.ContextOption.CTX_FAV_REMOVE
  import org.videolan.vlc.util.ContextOption.CTX_FIND_METADATA
  import org.videolan.vlc.util.ContextOption.CTX_GO_TO_ALBUM
 +import org.videolan.vlc.util.ContextOption.CTX_MARK_PODCAST
++import org.videolan.vlc.util.ContextOption.CTX_SHARE_CARD
  import org.videolan.vlc.util.ContextOption.CTX_GO_TO_ALBUM_ARTIST
  import org.videolan.vlc.util.ContextOption.CTX_GO_TO_ARTIST
  import org.videolan.vlc.util.ContextOption.CTX_GO_TO_FOLDER
-@@ -193,6 +194,7 @@ class ContextSheet : VLCBottomSheetDialogFragment() {
+@@ -193,6 +195,8 @@ class ContextSheet : VLCBottomSheetDialogFragment() {
              if (flags.contains(CTX_PLAY_NEXT)) add(Simple(CTX_PLAY_NEXT, context.getString(R.string.insert_next), R.drawable.ic_play_next))
              if (flags.contains(CTX_DOWNLOAD_SUBTITLES) && VlcMigrationHelper.isLolliPopOrLater) add(Simple(CTX_DOWNLOAD_SUBTITLES, context.getString(R.string.download_subtitles), R.drawable.ic_download_subtitles))
              if (flags.contains(CTX_INFORMATION)) add(Simple(CTX_INFORMATION, context.getString(R.string.info), R.drawable.ic_information))
++            if (flags.contains(CTX_SHARE_CARD)) add(Simple(CTX_SHARE_CARD, context.getString(R.string.bmo_share_card), R.drawable.ic_share))
 +            if (flags.contains(CTX_MARK_PODCAST)) add(Simple(CTX_MARK_PODCAST, context.getString(R.string.bmo_mark_podcast), R.drawable.ic_bmo_podcast))
              if (flags.contains(CTX_GO_TO_ALBUM)) add(Simple(CTX_GO_TO_ALBUM, context.getString(R.string.go_to_album), R.drawable.ic_album))
              if (flags.contains(CTX_GO_TO_ARTIST)) add(Simple(CTX_GO_TO_ARTIST, context.getString(R.string.go_to_artist), R.drawable.ic_no_artist))
@@ -3170,10 +3355,10 @@ index 3b197b7..d6aede9 100644
                      if (abvalues.start != -1L && abvalues.stop != -1L && player.settings.getBoolean(KEY_ALWAYS_FAST_SEEK, false)) {
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/view/BmoImages.kt b/application/vlc-android/src/org/videolan/vlc/gui/view/BmoImages.kt
 new file mode 100644
-index 0000000..1f2b0f3
+index 0000000..63df7f3
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/view/BmoImages.kt
-@@ -0,0 +1,86 @@
+@@ -0,0 +1,138 @@
 +package org.videolan.vlc.gui.view
 +
 +import android.content.ContentValues
@@ -3184,6 +3369,8 @@ index 0000000..1f2b0f3
 +import android.graphics.Color
 +import android.graphics.LinearGradient
 +import android.graphics.Paint
++import android.graphics.Path
++import android.graphics.RectF
 +import android.graphics.Shader
 +import android.graphics.Typeface
 +import android.net.Uri
@@ -3209,14 +3396,64 @@ index 0000000..1f2b0f3
 +        }
 +    }
 +
-+    fun share(ctx: Context, uri: Uri) {
++    fun share(ctx: Context, uri: Uri, text: String? = null) {
 +        val send = Intent(Intent.ACTION_SEND)
 +        send.type = "image/png"
++        if (text != null) send.putExtra(Intent.EXTRA_TEXT, text)
 +        send.putExtra(Intent.EXTRA_STREAM, uri)
 +        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
 +        val chooser = Intent.createChooser(send, null)
 +        chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 +        ctx.startActivity(chooser)
++    }
++
++    /** A card with the cover, the song title and artist. */
++    fun songCard(cover: Bitmap?, title: String?, artist: String?): Bitmap {
++        val w = 1080
++        val h = 1350
++        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
++        val c = Canvas(bmp)
++        val bg = Paint()
++        bg.shader = LinearGradient(0f, 0f, 0f, h.toFloat(), Color.parseColor("#14391F"), Color.parseColor("#101218"), Shader.TileMode.CLAMP)
++        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), bg)
++        val size = 780f
++        val rect = RectF((w - size) / 2f, 110f, (w + size) / 2f, 110f + size)
++        val path = Path()
++        path.addRoundRect(rect, 48f, 48f, Path.Direction.CW)
++        c.save()
++        c.clipPath(path)
++        if (cover != null) {
++            c.drawBitmap(cover, null, rect, Paint(Paint.FILTER_BITMAP_FLAG))
++        } else {
++            val fill = Paint(Paint.ANTI_ALIAS_FLAG)
++            fill.color = Color.parseColor("#6ABE45")
++            c.drawRect(rect, fill)
++            val tri = Path()
++            tri.moveTo(rect.centerX() - 90f, rect.centerY() - 130f)
++            tri.lineTo(rect.centerX() + 150f, rect.centerY())
++            tri.lineTo(rect.centerX() - 90f, rect.centerY() + 130f)
++            tri.close()
++            val tp = Paint(Paint.ANTI_ALIAS_FLAG)
++            tp.color = Color.parseColor("#101218")
++            c.drawPath(tri, tp)
++        }
++        c.restore()
++        val tt = TextPaint(Paint.ANTI_ALIAS_FLAG)
++        tt.color = Color.WHITE
++        tt.typeface = Typeface.create("sans-serif", Typeface.BOLD)
++        tt.textSize = 54f
++        val name = TextUtils.ellipsize(BmoTitles.clean(title) ?: "", tt, 900f, TextUtils.TruncateAt.END).toString()
++        c.drawText(name, 90f, rect.bottom + 90f, tt)
++        val ta = TextPaint(Paint.ANTI_ALIAS_FLAG)
++        ta.color = Color.parseColor("#6ABE45")
++        ta.textSize = 38f
++        c.drawText(TextUtils.ellipsize(artist ?: "", ta, 900f, TextUtils.TruncateAt.END).toString(), 90f, rect.bottom + 150f, ta)
++        val wm = TextPaint(Paint.ANTI_ALIAS_FLAG)
++        wm.color = Color.parseColor("#6ABE45")
++        wm.typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD)
++        wm.textSize = 64f
++        c.drawText("BMO", w - 90f - wm.measureText("BMO"), h - 70f, wm)
++        return bmp
 +    }
 +
 +    /** A square-ish card with one lyric line, the song title and the BMO name. */
@@ -3379,6 +3616,45 @@ index 0000000..f205484
 +            res
 +        } catch (e: Exception) {
 +            null
++        }
++    }
++}
+diff --git a/application/vlc-android/src/org/videolan/vlc/gui/view/BmoShare.kt b/application/vlc-android/src/org/videolan/vlc/gui/view/BmoShare.kt
+new file mode 100644
+index 0000000..4edb4d4
+--- /dev/null
++++ b/application/vlc-android/src/org/videolan/vlc/gui/view/BmoShare.kt
+@@ -0,0 +1,33 @@
++package org.videolan.vlc.gui.view
++
++import android.graphics.Bitmap
++import android.widget.Toast
++import androidx.fragment.app.FragmentActivity
++import androidx.lifecycle.lifecycleScope
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.launch
++import kotlinx.coroutines.withContext
++import org.videolan.medialibrary.interfaces.media.MediaWrapper
++import org.videolan.vlc.R
++import org.videolan.vlc.util.ThumbnailsProvider
++
++object BmoShare {
++    /** Shares a song / episode as a picture card with a search link. */
++    fun card(act: FragmentActivity, mw: MediaWrapper) {
++        act.lifecycleScope.launch {
++            val cover: Bitmap? = try { ThumbnailsProvider.obtainBitmap(mw, 600) } catch (e: Exception) { null }
++            val title = mw.title
++            val artist = mw.artistName
++            val bmp = withContext(Dispatchers.Default) { BmoImages.songCard(cover, title, artist) }
++            val uri = withContext(Dispatchers.IO) { BmoImages.save(act, bmp, "BMO-card-" + System.currentTimeMillis() + ".png") }
++            if (uri == null) {
++                Toast.makeText(act, R.string.bmo_save_failed, Toast.LENGTH_SHORT).show()
++                return@launch
++            }
++            val name = BmoTitles.clean(title) ?: ""
++            val q = java.net.URLEncoder.encode((name + " " + (artist ?: "")).trim(), "UTF-8")
++            val text = name + (if (!artist.isNullOrEmpty()) " - " + artist else "") + "\nhttps://www.youtube.com/results?search_query=" + q
++            BmoImages.share(act, uri, text)
 +        }
 +    }
 +}
@@ -3736,16 +4012,73 @@ index 0000000..3fa39c6
 +    v.layoutParams = lp
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/util/ContextOption.kt b/application/vlc-android/src/org/videolan/vlc/util/ContextOption.kt
-index 5b7f589..c969dbf 100644
+index 5b7f589..71d302b 100644
 --- a/application/vlc-android/src/org/videolan/vlc/util/ContextOption.kt
 +++ b/application/vlc-android/src/org/videolan/vlc/util/ContextOption.kt
-@@ -62,7 +62,8 @@ enum class ContextOption : Flag {
+@@ -62,7 +62,9 @@ enum class ContextOption : Flag {
      CTX_GO_TO_ALBUM,
      CTX_GO_TO_ARTIST,
      CTX_GO_TO_ALBUM_ARTIST,
 -    CTX_QUICK_PLAY;
 +    CTX_QUICK_PLAY,
-+    CTX_MARK_PODCAST;
++    CTX_MARK_PODCAST,
++    CTX_SHARE_CARD;
  
      override fun toLong() = 1L shl this.ordinal
  
+diff --git a/application/vlc-android/src/org/videolan/vlc/widget/BmoNowWidget.kt b/application/vlc-android/src/org/videolan/vlc/widget/BmoNowWidget.kt
+new file mode 100644
+index 0000000..7b14d33
+--- /dev/null
++++ b/application/vlc-android/src/org/videolan/vlc/widget/BmoNowWidget.kt
+@@ -0,0 +1,50 @@
++package org.videolan.vlc.widget
++
++import android.app.PendingIntent
++import android.appwidget.AppWidgetManager
++import android.appwidget.AppWidgetProvider
++import android.content.ComponentName
++import android.content.Context
++import android.content.Intent
++import android.widget.RemoteViews
++import org.videolan.resources.ACTION_REMOTE_BACKWARD
++import org.videolan.resources.ACTION_REMOTE_FORWARD
++import org.videolan.resources.ACTION_REMOTE_PLAYPAUSE
++import org.videolan.vlc.BmoPodcasts
++import org.videolan.vlc.PlaybackService
++import org.videolan.vlc.R
++import org.videolan.vlc.gui.view.BmoTitles
++import org.videolan.vlc.util.getPendingIntent
++
++/** A small "now playing" widget: title, artist, previous / play-pause / next. */
++class BmoNowWidget : AppWidgetProvider() {
++    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
++        push(context, appWidgetManager, appWidgetIds, PlaybackService.instance)
++    }
++
++    companion object {
++        fun refresh(service: PlaybackService) {
++            val mgr = AppWidgetManager.getInstance(service)
++            val ids = mgr.getAppWidgetIds(ComponentName(service, BmoNowWidget::class.java))
++            if (ids.isEmpty()) return
++            push(service, mgr, ids, service)
++        }
++
++        private fun push(ctx: Context, mgr: AppWidgetManager, ids: IntArray, s: PlaybackService?) {
++            val mw = s?.currentMediaWrapper
++            val playing = s != null && s.isPlaying
++            val rv = RemoteViews(ctx.packageName, R.layout.bmo_widget)
++            rv.setTextViewText(R.id.bmo_w_title, if (mw != null) (BmoTitles.clean(mw.title) ?: "") else ctx.getString(R.string.bmo_nothing_playing))
++            rv.setTextViewText(R.id.bmo_w_artist, mw?.artistName ?: "")
++            val pod = mw != null && BmoPodcasts.isPodcast(ctx, mw.uri.toString())
++            rv.setTextViewText(R.id.bmo_w_tag, if (pod) ctx.getString(R.string.bmo_podcast_tag) else "")
++            rv.setImageViewResource(R.id.bmo_w_play, if (playing) R.drawable.bmo_w_pause else R.drawable.bmo_w_play)
++            rv.setOnClickPendingIntent(R.id.bmo_w_play, ctx.getPendingIntent(Intent(ACTION_REMOTE_PLAYPAUSE, null, ctx, PlaybackService::class.java)))
++            rv.setOnClickPendingIntent(R.id.bmo_w_prev, ctx.getPendingIntent(Intent(ACTION_REMOTE_BACKWARD, null, ctx, PlaybackService::class.java)))
++            rv.setOnClickPendingIntent(R.id.bmo_w_next, ctx.getPendingIntent(Intent(ACTION_REMOTE_FORWARD, null, ctx, PlaybackService::class.java)))
++            val launch = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)
++            if (launch != null) rv.setOnClickPendingIntent(R.id.bmo_w_text, PendingIntent.getActivity(ctx, 0, launch, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
++            mgr.updateAppWidget(ids, rv)
++        }
++    }
++}
