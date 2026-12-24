@@ -1008,10 +1008,10 @@ index f8827bd..0fa0308 100644
 \ No newline at end of file
 diff --git a/application/vlc-android/res/values-ar/bmo_strings.xml b/application/vlc-android/res/values-ar/bmo_strings.xml
 new file mode 100644
-index 0000000..441239c
+index 0000000..8d7de07
 --- /dev/null
 +++ b/application/vlc-android/res/values-ar/bmo_strings.xml
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,84 @@
 +<resources>
 +    <string name="bmo_lyrics">كلمات</string>
 +    <string name="bmo_lyrics_loading">جاري تحميل الكلمات…</string>
@@ -1090,6 +1090,11 @@ index 0000000..441239c
 +    <string name="bmo_widget_name">BMO - التشغيل الحالي</string>
 +    <string name="bmo_podcast_tag">بودكاست</string>
 +    <string name="bmo_nothing_playing">مفيش حاجة شغالة</string>
++    <string name="bmo_card_lines">السطور: %1$d</string>
++    <string name="bmo_card_cover">الغلاف</string>
++    <string name="bmo_copy">نسخ</string>
++    <string name="bmo_widget_btn">ويدجت</string>
++    <string name="bmo_pin_unsupported">اضغط ضغطة طويلة على الشاشة الرئيسية وافتح Widgets وضيف "BMO now playing"</string>
 +</resources>
 diff --git a/application/vlc-android/res/values/bmo_ids.xml b/application/vlc-android/res/values/bmo_ids.xml
 new file mode 100644
@@ -1102,10 +1107,10 @@ index 0000000..569bd22
 +</resources>
 diff --git a/application/vlc-android/res/values/bmo_strings.xml b/application/vlc-android/res/values/bmo_strings.xml
 new file mode 100644
-index 0000000..fb702a9
+index 0000000..b0fe28e
 --- /dev/null
 +++ b/application/vlc-android/res/values/bmo_strings.xml
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,84 @@
 +<resources>
 +    <string name="bmo_lyrics">Lyrics</string>
 +    <string name="bmo_lyrics_loading">Loading lyrics…</string>
@@ -1184,6 +1189,11 @@ index 0000000..fb702a9
 +    <string name="bmo_widget_name">BMO now playing</string>
 +    <string name="bmo_podcast_tag">PODCAST</string>
 +    <string name="bmo_nothing_playing">Nothing playing</string>
++    <string name="bmo_card_lines">Lines: %1$d</string>
++    <string name="bmo_card_cover">Cover</string>
++    <string name="bmo_copy">Copy</string>
++    <string name="bmo_widget_btn">Widget</string>
++    <string name="bmo_pin_unsupported">Long-press the home screen and open Widgets to add "BMO now playing"</string>
 +</resources>
 diff --git a/application/vlc-android/res/values/styles.xml b/application/vlc-android/res/values/styles.xml
 index 5dada5c..f8e559c 100644
@@ -1240,10 +1250,10 @@ index 0000000..c2f9357
 +        android:widgetCategory="home_screen" />
 diff --git a/application/vlc-android/src/org/videolan/vlc/BmoPlayCounter.kt b/application/vlc-android/src/org/videolan/vlc/BmoPlayCounter.kt
 new file mode 100644
-index 0000000..2d2608a
+index 0000000..78d0ce2
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/BmoPlayCounter.kt
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,73 @@
 +package org.videolan.vlc
 +
 +import android.content.Context
@@ -1304,6 +1314,7 @@ index 0000000..2d2608a
 +        if (k != key) {
 +            key = k
 +            counted = false
++            if (BmoPodcasts.isPodcast(service, k)) BmoPodcasts.setLast(service, k)
 +        } else if (time + length / 2 < last) {
 +            counted = false
 +        }
@@ -1318,10 +1329,10 @@ index 0000000..2d2608a
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/BmoPodcasts.kt b/application/vlc-android/src/org/videolan/vlc/BmoPodcasts.kt
 new file mode 100644
-index 0000000..3f267df
+index 0000000..8b55912
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/BmoPodcasts.kt
-@@ -0,0 +1,116 @@
+@@ -0,0 +1,122 @@
 +package org.videolan.vlc
 +
 +import android.content.Context
@@ -1361,6 +1372,12 @@ index 0000000..3f267df
 +    fun unmark(ctx: Context, uri: String) {
 +        prefs(ctx).edit().remove("p:" + uri).remove("d:" + uri).apply()
 +    }
++
++    fun setLast(ctx: Context, uri: String) {
++        prefs(ctx).edit().putString("last", uri).apply()
++    }
++
++    fun last(ctx: Context): String? = prefs(ctx).getString("last", null)
 +
 +    fun finishedCount(ctx: Context): Int {
 +        var n = 0
@@ -1439,7 +1456,7 @@ index 0000000..3f267df
 +    }
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/PlaybackService.kt b/application/vlc-android/src/org/videolan/vlc/PlaybackService.kt
-index b291fe5..443229b 100644
+index b291fe5..2d57c30 100644
 --- a/application/vlc-android/src/org/videolan/vlc/PlaybackService.kt
 +++ b/application/vlc-android/src/org/videolan/vlc/PlaybackService.kt
 @@ -749,6 +749,7 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
@@ -1450,6 +1467,15 @@ index b291fe5..443229b 100644
          Util.checkCpuCompatibility(this)
  
          medialibrary = Medialibrary.getInstance()
+@@ -1180,7 +1181,7 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
+         displayMsg?.let { scheduler.scheduleAction(UPDATE_META, 5_000L) }
+         val bob = withContext(Dispatchers.Default) {
+             val carMode = isCarMode()
+-            val title = media.nowPlaying ?: media.title
++            val title: String = org.videolan.vlc.gui.view.BmoTitles.clean(media.nowPlaying ?: media.title) ?: ""
+             val coverOnLockscreen = settings.getBoolean(LOCKSCREEN_COVER, true)
+             val bob = MediaMetadataCompat.Builder().apply {
+                 putString(MediaMetadataCompat.METADATA_KEY_TITLE, title)
 @@ -1256,7 +1257,7 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
                      //In case of format not supported
                          bob.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, cover.copy(config, false))
@@ -1600,7 +1626,7 @@ index 8dacd54..ba5df8a 100644
                  }
              }
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/audio/BaseAudioBrowser.kt b/application/vlc-android/src/org/videolan/vlc/gui/audio/BaseAudioBrowser.kt
-index 899cd99..9c0098e 100644
+index 899cd99..74f1ff4 100644
 --- a/application/vlc-android/src/org/videolan/vlc/gui/audio/BaseAudioBrowser.kt
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/audio/BaseAudioBrowser.kt
 @@ -96,6 +96,8 @@ import org.videolan.vlc.util.ContextOption.CTX_DELETE
@@ -1612,16 +1638,15 @@ index 899cd99..9c0098e 100644
  import org.videolan.vlc.util.ContextOption.CTX_GO_TO_ALBUM_ARTIST
  import org.videolan.vlc.util.ContextOption.CTX_GO_TO_ARTIST
  import org.videolan.vlc.util.ContextOption.CTX_GO_TO_FOLDER
-@@ -455,6 +457,8 @@ abstract class BaseAudioBrowser<T : MedialibraryViewModel> : MediaBrowserFragmen
+@@ -455,6 +457,7 @@ abstract class BaseAudioBrowser<T : MedialibraryViewModel> : MediaBrowserFragmen
          val flags: FlagSet<ContextOption> = when (item.itemType) {
              MediaLibraryItem.TYPE_MEDIA -> {
                  createCtxTrackFlags().apply {
 +                    add(CTX_MARK_PODCAST)
-+                    add(CTX_SHARE_CARD)
                      if ((item as? MediaWrapper)?.isFavorite == true) add(CTX_FAV_REMOVE) else add(CTX_FAV_ADD)
                      if ((item as? MediaWrapper)?.artistId != (item as? MediaWrapper)?.albumArtistId) add(CTX_GO_TO_ALBUM_ARTIST)
                  }
-@@ -526,6 +530,8 @@ abstract class BaseAudioBrowser<T : MedialibraryViewModel> : MediaBrowserFragmen
+@@ -526,6 +529,8 @@ abstract class BaseAudioBrowser<T : MedialibraryViewModel> : MediaBrowserFragmen
                      }.toList(), 0)
                  }
              }
@@ -1632,10 +1657,10 @@ index 899cd99..9c0098e 100644
                  val i = Intent(activity, HeaderMediaListActivity::class.java)
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/audio/BmoPodcastFragment.kt b/application/vlc-android/src/org/videolan/vlc/gui/audio/BmoPodcastFragment.kt
 new file mode 100644
-index 0000000..77f5d68
+index 0000000..6eb6fc6
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/audio/BmoPodcastFragment.kt
-@@ -0,0 +1,307 @@
+@@ -0,0 +1,349 @@
 +package org.videolan.vlc.gui.audio
 +
 +import android.graphics.Color
@@ -1843,6 +1868,52 @@ index 0000000..77f5d68
 +        }
 +        val primary = attrColor(android.R.attr.textColorPrimary)
 +        val secondary = attrColor(android.R.attr.textColorSecondary)
++        val lastUri = BmoPodcasts.last(ctx)
++        val resume = if (f == null) list.firstOrNull { it.uri.toString() == lastUri && !BmoPodcasts.isDone(ctx, lastUri) } else null
++        if (resume != null) {
++            val card = row(ctx)
++            val outline = GradientDrawable()
++            outline.setColor(Color.TRANSPARENT)
++            outline.cornerRadius = dp(14).toFloat()
++            outline.setStroke(dp(2), green)
++            card.background = outline
++            val texts = LinearLayout(ctx)
++            texts.orientation = LinearLayout.VERTICAL
++            val head = TextView(ctx)
++            head.text = getString(R.string.bmo_continue)
++            head.textSize = 12f
++            head.setTextColor(green)
++            head.setTypeface(null, android.graphics.Typeface.BOLD)
++            texts.addView(head)
++            val nm = TextView(ctx)
++            nm.text = BmoTitles.clean(resume.title) ?: ""
++            nm.textSize = 16f
++            nm.setTextColor(primary)
++            nm.maxLines = 1
++            nm.ellipsize = TextUtils.TruncateAt.END
++            texts.addView(nm)
++            if (resume.length > 0) {
++                val left = TextView(ctx)
++                left.text = getString(R.string.bmo_left, ((resume.length - resume.displayTime) / 60000L).toInt().coerceAtLeast(0))
++                left.textSize = 12f
++                left.setTextColor(secondary)
++                texts.addView(left)
++            }
++            card.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
++            val go = TextView(ctx)
++            go.text = ">"
++            go.textSize = 26f
++            go.setTextColor(green)
++            go.setTypeface(null, android.graphics.Typeface.BOLD)
++            card.addView(go)
++            card.setOnClickListener {
++                MediaUtils.openList(activity, list, list.indexOf(resume), false)
++                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
++                    try { org.videolan.vlc.PlaybackService.instance?.setRate(speed, false) } catch (e: Throwable) {}
++                }, 800)
++            }
++            content.addView(card)
++        }
 +        for ((i, ep) in list.withIndex()) {
 +            val uri = ep.uri.toString()
 +            val done = BmoPodcasts.isDone(ctx, uri)
@@ -1891,13 +1962,9 @@ index 0000000..77f5d68
 +                }, 800)
 +            }
 +            r.setOnLongClickListener {
-+                AlertDialog.Builder(requireActivity()).setItems(arrayOf(getString(R.string.bmo_remove_podcast), getString(R.string.bmo_share_card))) { _, which ->
-+                    if (which == 0) {
-+                        BmoPodcasts.unmark(ctx, uri)
-+                        reload()
-+                    } else {
-+                        org.videolan.vlc.gui.view.BmoShare.card(requireActivity(), ep)
-+                    }
++                AlertDialog.Builder(requireActivity()).setItems(arrayOf(getString(R.string.bmo_remove_podcast))) { _, _ ->
++                    BmoPodcasts.unmark(ctx, uri)
++                    reload()
 +                }.show()
 +                true
 +            }
@@ -2785,10 +2852,10 @@ index 0000000..bd04dbd
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/BmoStats.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoStats.kt
 new file mode 100644
-index 0000000..f0255d5
+index 0000000..7e17a90
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoStats.kt
-@@ -0,0 +1,204 @@
+@@ -0,0 +1,208 @@
 +package org.videolan.vlc.gui.video
 +
 +import android.content.Context
@@ -2976,6 +3043,10 @@ index 0000000..f0255d5
 +            val restore = label(act.getString(R.string.bmo_restore), 14f, green, true)
 +            restore.setPadding(dp(10), dp(8), dp(14), dp(8))
 +            restore.setOnClickListener { BmoBackup.restore(act) }
++            val widgetBtn = label(act.getString(R.string.bmo_widget_btn), 14f, green, true)
++            widgetBtn.setPadding(dp(10), dp(8), dp(10), dp(8))
++            widgetBtn.setOnClickListener { org.videolan.vlc.widget.BmoWidgetPin.pin(act) }
++            bottom.addView(widgetBtn)
 +            bottom.addView(backup)
 +            bottom.addView(restore)
 +            bottom.addView(ok)
@@ -3355,10 +3426,10 @@ index 3b197b7..d6aede9 100644
                      if (abvalues.start != -1L && abvalues.stop != -1L && player.settings.getBoolean(KEY_ALWAYS_FAST_SEEK, false)) {
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/view/BmoImages.kt b/application/vlc-android/src/org/videolan/vlc/gui/view/BmoImages.kt
 new file mode 100644
-index 0000000..63df7f3
+index 0000000..3d71fa5
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/view/BmoImages.kt
-@@ -0,0 +1,138 @@
+@@ -0,0 +1,212 @@
 +package org.videolan.vlc.gui.view
 +
 +import android.content.ContentValues
@@ -3405,6 +3476,80 @@ index 0000000..63df7f3
 +        val chooser = Intent.createChooser(send, null)
 +        chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 +        ctx.startActivity(chooser)
++    }
++
++    private val styles = listOf(
++        intArrayOf(Color.parseColor("#14391F"), Color.parseColor("#101218"), Color.WHITE, Color.parseColor("#6ABE45")),
++        intArrayOf(Color.parseColor("#0F172A"), Color.parseColor("#1E3A5F"), Color.WHITE, Color.parseColor("#38BDF8")),
++        intArrayOf(Color.parseColor("#FF7A18"), Color.parseColor("#AF1D4B"), Color.WHITE, Color.parseColor("#FFE08A")),
++        intArrayOf(Color.parseColor("#F5EFE0"), Color.parseColor("#E3D8BD"), Color.parseColor("#1B1B1B"), Color.parseColor("#2E7D32")),
++        intArrayOf(Color.parseColor("#000000"), Color.parseColor("#1C1C1C"), Color.WHITE, Color.WHITE)
++    )
++
++    val styleCount: Int get() = styles.size
++
++    fun styleColor(i: Int): Int = styles[i.coerceIn(0, styles.size - 1)][0]
++
++    /** The lyric card used by the card editor: several lines, 5 looks, optional cover. */
++    fun lyricCardStyled(text: String, title: String?, artist: String?, cover: Bitmap?, style: Int, showCover: Boolean): Bitmap {
++        val st = styles[style.coerceIn(0, styles.size - 1)]
++        val w = 1080
++        val h = 1350
++        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
++        val c = Canvas(bmp)
++        val bg = Paint()
++        bg.shader = LinearGradient(0f, 0f, 0f, h.toFloat(), st[0], st[1], Shader.TileMode.CLAMP)
++        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), bg)
++
++        val qp = TextPaint(Paint.ANTI_ALIAS_FLAG)
++        qp.color = st[3]
++        qp.typeface = Typeface.create("serif", Typeface.BOLD)
++        qp.textSize = 230f
++        c.drawText("\u201C", 80f, 330f, qp)
++
++        val tp = TextPaint(Paint.ANTI_ALIAS_FLAG)
++        tp.color = st[2]
++        tp.typeface = Typeface.create("sans-serif", Typeface.BOLD)
++        val n = text.length
++        tp.textSize = if (n < 50) 84f else if (n < 110) 68f else if (n < 200) 54f else 44f
++        val layout = StaticLayout(text, tp, 900, Layout.Alignment.ALIGN_NORMAL, 1.18f, 0f, false)
++        c.save()
++        c.translate(90f, maxOf(370f, (h - layout.height) / 2f - 30f))
++        layout.draw(c)
++        c.restore()
++
++        val bar = Paint(Paint.ANTI_ALIAS_FLAG)
++        bar.color = st[3]
++        c.drawRect(90f, h - 330f, 190f, h - 322f, bar)
++
++        var textX = 90f
++        if (showCover && cover != null) {
++            val r = RectF(90f, h - 290f, 250f, h - 130f)
++            val path = Path()
++            path.addRoundRect(r, 28f, 28f, Path.Direction.CW)
++            c.save()
++            c.clipPath(path)
++            c.drawBitmap(cover, null, r, Paint(Paint.FILTER_BITMAP_FLAG))
++            c.restore()
++            textX = 280f
++        }
++        val tt = TextPaint(Paint.ANTI_ALIAS_FLAG)
++        tt.color = st[3]
++        tt.typeface = Typeface.create("sans-serif", Typeface.BOLD)
++        tt.textSize = 42f
++        val avail = 990f - textX
++        c.drawText(TextUtils.ellipsize(BmoTitles.clean(title) ?: "", tt, avail, TextUtils.TruncateAt.END).toString(), textX, h - 230f, tt)
++        val ta = TextPaint(Paint.ANTI_ALIAS_FLAG)
++        ta.color = st[2]
++        ta.alpha = 190
++        ta.textSize = 34f
++        c.drawText(TextUtils.ellipsize(artist ?: "", ta, avail, TextUtils.TruncateAt.END).toString(), textX, h - 175f, ta)
++        val wm = TextPaint(Paint.ANTI_ALIAS_FLAG)
++        wm.color = st[3]
++        wm.typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD)
++        wm.textSize = 56f
++        c.drawText("BMO", w - 90f - wm.measureText("BMO"), h - 60f, wm)
++        return bmp
 +    }
 +
 +    /** A card with the cover, the song title and artist. */
@@ -3495,6 +3640,190 @@ index 0000000..63df7f3
 +        wm.textSize = 64f
 +        c.drawText("BMO", w - 90f - wm.measureText("BMO"), h - 100f, wm)
 +        return bmp
++    }
++}
+diff --git a/application/vlc-android/src/org/videolan/vlc/gui/view/BmoLyricCardEditor.kt b/application/vlc-android/src/org/videolan/vlc/gui/view/BmoLyricCardEditor.kt
+new file mode 100644
+index 0000000..bbcc41a
+--- /dev/null
++++ b/application/vlc-android/src/org/videolan/vlc/gui/view/BmoLyricCardEditor.kt
+@@ -0,0 +1,178 @@
++package org.videolan.vlc.gui.view
++
++import android.content.ClipData
++import android.content.ClipboardManager
++import android.content.Context
++import android.content.ContextWrapper
++import android.graphics.Bitmap
++import android.graphics.Color
++import android.graphics.drawable.GradientDrawable
++import android.view.Gravity
++import android.view.ViewGroup
++import android.widget.ImageView
++import android.widget.LinearLayout
++import android.widget.TextView
++import android.widget.Toast
++import androidx.appcompat.app.AlertDialog
++import androidx.fragment.app.FragmentActivity
++import androidx.lifecycle.lifecycleScope
++import kotlinx.coroutines.launch
++import org.videolan.vlc.PlaybackService
++import org.videolan.vlc.R
++
++/** Pick a lyric line (and the ones after it), choose a look, preview the card, then share it. */
++object BmoLyricCardEditor {
++    private val green = Color.parseColor("#6ABE45")
++    private val bg = Color.parseColor("#1B1E28")
++    private val white = Color.parseColor("#F2F3F7")
++    private val chipBg = Color.parseColor("#2C3142")
++
++    fun activityOf(c: Context): FragmentActivity? {
++        var x: Context = c
++        while (x is ContextWrapper) {
++            if (x is FragmentActivity) return x
++            x = x.baseContext
++        }
++        return null
++    }
++
++    fun show(ctx: Context, lines: List<String>, start: Int, title: String?, artist: String?) {
++        val act = activityOf(ctx) ?: return
++        if (lines.isEmpty()) return
++        act.lifecycleScope.launch {
++            val mw = PlaybackService.instance?.currentMediaWrapper
++            val cover: Bitmap? = if (mw != null) {
++                try { org.videolan.vlc.util.ThumbnailsProvider.obtainBitmap(mw, 300) } catch (e: Exception) { null }
++            } else null
++            build(act, lines, start.coerceIn(0, lines.size - 1), title, artist, cover)
++        }
++    }
++
++    private fun build(act: FragmentActivity, lines: List<String>, start: Int, title: String?, artist: String?, cover: Bitmap?) {
++        val d = act.resources.displayMetrics.density
++        fun dp(v: Int) = (v * d).toInt()
++        fun rounded(color: Int, r: Int): GradientDrawable {
++            val g = GradientDrawable()
++            g.setColor(color)
++            g.cornerRadius = dp(r).toFloat()
++            return g
++        }
++        var count = 1
++        var style = 0
++        var showCover = cover != null
++        fun text(): String = lines.subList(start, minOf(lines.size, start + count)).joinToString("\n")
++
++        val root = LinearLayout(act)
++        root.orientation = LinearLayout.VERTICAL
++        root.setPadding(dp(18), dp(18), dp(18), dp(12))
++        val preview = ImageView(act)
++        preview.adjustViewBounds = true
++        preview.scaleType = ImageView.ScaleType.FIT_CENTER
++        root.addView(preview, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (d * 330).toInt()))
++
++        val swatches = LinearLayout(act)
++        swatches.orientation = LinearLayout.HORIZONTAL
++        swatches.gravity = Gravity.CENTER
++        val swatchViews = ArrayList<android.view.View>()
++        val slp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
++        slp.topMargin = dp(12)
++        root.addView(swatches, slp)
++
++        val opts = LinearLayout(act)
++        opts.orientation = LinearLayout.HORIZONTAL
++        opts.gravity = Gravity.CENTER
++        val olp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
++        olp.topMargin = dp(12)
++        root.addView(opts, olp)
++
++        val actions = LinearLayout(act)
++        actions.orientation = LinearLayout.HORIZONTAL
++        actions.gravity = Gravity.END or Gravity.CENTER_VERTICAL
++        val alp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
++        alp.topMargin = dp(14)
++        root.addView(actions, alp)
++
++        fun chip(into: LinearLayout): TextView {
++            val t = TextView(act)
++            t.textSize = 13f
++            t.setTypeface(null, android.graphics.Typeface.BOLD)
++            t.setPadding(dp(14), dp(7), dp(14), dp(7))
++            val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
++            lp.marginStart = dp(5)
++            lp.marginEnd = dp(5)
++            into.addView(t, lp)
++            return t
++        }
++        val linesChip = chip(opts)
++        val coverChip = chip(opts)
++        if (cover == null) coverChip.visibility = android.view.View.GONE
++
++        fun refresh() {
++            preview.setImageBitmap(BmoImages.lyricCardStyled(text(), title, artist, cover, style, showCover))
++            linesChip.text = act.getString(R.string.bmo_card_lines, count)
++            linesChip.background = rounded(chipBg, 16)
++            linesChip.setTextColor(white)
++            coverChip.text = act.getString(R.string.bmo_card_cover)
++            coverChip.background = rounded(if (showCover) green else chipBg, 16)
++            coverChip.setTextColor(if (showCover) Color.parseColor("#101218") else white)
++            for (i in swatchViews.indices) {
++                val g = GradientDrawable()
++                g.shape = GradientDrawable.OVAL
++                g.setColor(BmoImages.styleColor(i))
++                g.setStroke(dp(if (i == style) 3 else 1), if (i == style) green else Color.parseColor("#55FFFFFF"))
++                swatchViews[i].background = g
++            }
++        }
++        for (i in 0 until BmoImages.styleCount) {
++            val s = android.view.View(act)
++            val lp = LinearLayout.LayoutParams(dp(34), dp(34))
++            lp.marginStart = dp(7)
++            lp.marginEnd = dp(7)
++            s.setOnClickListener {
++                style = i
++                refresh()
++            }
++            swatches.addView(s, lp)
++            swatchViews.add(s)
++        }
++        linesChip.setOnClickListener {
++            count = if (count >= 4) 1 else count + 1
++            if (start + count > lines.size) count = 1
++            refresh()
++        }
++        coverChip.setOnClickListener {
++            showCover = !showCover
++            refresh()
++        }
++
++        val dlg = AlertDialog.Builder(act).setView(root).create()
++        dlg.window?.setBackgroundDrawable(rounded(bg, 24))
++        fun action(label: String, filled: Boolean, onClick: () -> Unit) {
++            val t = TextView(act)
++            t.text = label
++            t.textSize = 15f
++            t.setTypeface(null, android.graphics.Typeface.BOLD)
++            t.setPadding(dp(18), dp(10), dp(18), dp(10))
++            t.background = rounded(if (filled) green else Color.TRANSPARENT, 20)
++            t.setTextColor(if (filled) Color.parseColor("#101218") else green)
++            t.setOnClickListener { onClick() }
++            actions.addView(t)
++        }
++        action(act.getString(R.string.bmo_copy), false) {
++            val cm = act.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
++            cm.setPrimaryClip(ClipData.newPlainText("lyrics", text()))
++            Toast.makeText(act, R.string.bmo_copied, Toast.LENGTH_SHORT).show()
++        }
++        action(act.getString(R.string.bmo_share), true) {
++            val uri = BmoImages.save(act, BmoImages.lyricCardStyled(text(), title, artist, cover, style, showCover), "BMO-lyric-" + System.currentTimeMillis() + ".png")
++            if (uri != null) {
++                BmoImages.share(act, uri)
++                dlg.dismiss()
++            } else {
++                Toast.makeText(act, R.string.bmo_save_failed, Toast.LENGTH_SHORT).show()
++            }
++        }
++        refresh()
++        dlg.show()
 +    }
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/view/BmoLyrics.kt b/application/vlc-android/src/org/videolan/vlc/gui/view/BmoLyrics.kt
@@ -3679,7 +4008,7 @@ index 0000000..89556dc
 +    }
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt b/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt
-index 0dafe87..bdaec9e 100644
+index 0dafe87..39d462d 100644
 --- a/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/view/CoverMediaSwitcher.kt
 @@ -24,7 +24,14 @@ import android.content.Context
@@ -3697,7 +4026,7 @@ index 0dafe87..bdaec9e 100644
  import android.widget.TextView
  import androidx.core.content.ContextCompat
  import org.videolan.tools.KEY_AUDIO_SHOW_CHAPTER_BUTTONS
-@@ -38,6 +45,265 @@ import org.videolan.vlc.util.TextUtils
+@@ -38,6 +45,259 @@ import org.videolan.vlc.util.TextUtils
  
  class CoverMediaSwitcher(context: Context, attrs: AttributeSet) : AudioMediaSwitcher(context, attrs) {
  
@@ -3860,9 +4189,7 @@ index 0dafe87..bdaec9e 100644
 +                    }
 +                }
 +                tv.setOnLongClickListener {
-+                    val cm = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("lyrics", l.text))
-+                    android.widget.Toast.makeText(ctx, R.string.bmo_copied, android.widget.Toast.LENGTH_SHORT).show()
++                    BmoLyricCardEditor.show(ctx, views.map { it.text.toString() }, maxOf(0, views.indexOf(tv)), title, artist)
 +                    true
 +                }
 +                box.addView(tv)
@@ -3917,11 +4244,7 @@ index 0dafe87..bdaec9e 100644
 +        scroll.setOnTouchListener { _, _ -> pauseUntil = System.currentTimeMillis() + 4000; false }
 +        fun currentLine(): String = if (shown >= 0 && shown < views.size) views[shown].text.toString() else views.firstOrNull()?.text?.toString() ?: ""
 +        v.findViewById<TextView?>(R.id.lyrics_share)?.setOnClickListener {
-+            val line = currentLine()
-+            if (line.isNotEmpty()) {
-+                val uri = BmoImages.save(ctx, BmoImages.lyricCard(line, title, artist), "BMO-lyric-" + System.currentTimeMillis() + ".png")
-+                if (uri != null) BmoImages.share(ctx, uri)
-+            }
++            if (views.isNotEmpty()) BmoLyricCardEditor.show(ctx, views.map { it.text.toString() }, if (shown >= 0) shown else 0, title, artist)
 +        }
 +        v.findViewById<TextView?>(R.id.lyrics_share)?.setOnLongClickListener {
 +            val line = currentLine()
@@ -3963,7 +4286,7 @@ index 0dafe87..bdaec9e 100644
      override val coverBitmapWidth: Int
          get() = if (width > 0) width else context.resources.displayMetrics.widthPixels
  
-@@ -98,7 +364,15 @@ class CoverMediaSwitcher(context: Context, attrs: AttributeSet) : AudioMediaSwit
+@@ -98,7 +358,15 @@ class CoverMediaSwitcher(context: Context, attrs: AttributeSet) : AudioMediaSwit
              if (Settings.listTitleEllipsize == 4) it.isSelected = true
          }
  
@@ -4079,6 +4402,31 @@ index 0000000..7b14d33
 +            val launch = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)
 +            if (launch != null) rv.setOnClickPendingIntent(R.id.bmo_w_text, PendingIntent.getActivity(ctx, 0, launch, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
 +            mgr.updateAppWidget(ids, rv)
++        }
++    }
++}
+diff --git a/application/vlc-android/src/org/videolan/vlc/widget/BmoWidgetPin.kt b/application/vlc-android/src/org/videolan/vlc/widget/BmoWidgetPin.kt
+new file mode 100644
+index 0000000..3cbc204
+--- /dev/null
++++ b/application/vlc-android/src/org/videolan/vlc/widget/BmoWidgetPin.kt
+@@ -0,0 +1,19 @@
++package org.videolan.vlc.widget
++
++import android.appwidget.AppWidgetManager
++import android.content.ComponentName
++import android.content.Context
++import android.os.Build
++import android.widget.Toast
++import org.videolan.vlc.R
++
++object BmoWidgetPin {
++    fun pin(ctx: Context) {
++        val mgr = AppWidgetManager.getInstance(ctx)
++        if (Build.VERSION.SDK_INT >= 26 && mgr.isRequestPinAppWidgetSupported) {
++            mgr.requestPinAppWidget(ComponentName(ctx, BmoNowWidget::class.java), null, null)
++        } else {
++            Toast.makeText(ctx, R.string.bmo_pin_unsupported, Toast.LENGTH_LONG).show()
 +        }
 +    }
 +}
