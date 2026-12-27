@@ -1,5 +1,19 @@
 name: Build BMO
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      accent:
+        description: App color
+        type: choice
+        default: green
+        options:
+          - green
+          - blue
+          - purple
+          - pink
+          - teal
+          - amber
+          - red
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -18,6 +32,8 @@ jobs:
           key: bmo-debug-key
       - name: BMO changes
         shell: python
+        env:
+          BMO_ACCENT: ${{ inputs.accent }}
         run: |
           import re, os, shutil, subprocess, glob as G
           subprocess.run(['git', 'apply', 'bmo.patch'], check=True)
@@ -78,6 +94,30 @@ jobs:
               open(pf, 'w').write(pt.replace('org.videolan.vlc.permission.', 'org.videolan.vlc.bmo.permission.'))
           edit('application/app/build.gradle.kts', r'multiDexEnabled = true', 'multiDexEnabled = true\n        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }')
           edit('application/app/build.gradle.kts', r'getByName\("release"\) \{\n            isMinifyEnabled = false', 'getByName("release") {\n            signingConfig = signingConfigs.getByName("debug")\n            applicationIdSuffix = ".bmo"\n            isMinifyEnabled = false')
+          PAL = {
+              'blue': ['E8F1FF', 'D0E3FF', 'A3C8FF', '78AEFF', '3D8BFD', '2F78E6', '2563C9', '1B4B9E', '10294F', '0E2244'],
+              'purple': ['F3EAFF', 'E4D1FF', 'CBA6FF', 'B885FF', 'A66BFF', '9254F0', '7B3FD6', '5F2DAD', '2A1650', '231344'],
+              'pink': ['FFE9F2', 'FFD0E4', 'FFA3C8', 'FF7DB5', 'FF5FA2', 'EE4890', 'D12F77', 'A81F5C', '4A1230', '3D0F29'],
+              'teal': ['E3FAF6', 'C2F4EB', '8BE9DA', '5CE0CC', '2DD4BF', '1FBFAB', '139C8B', '0E7A6D', '0F3A35', '0C302C'],
+              'amber': ['FFF5E0', 'FFE8B8', 'FFD27A', 'FFC25A', 'F5B03C', 'E39C24', 'C27F10', '96610A', '3F2E0C', '33250A'],
+              'red': ['FFEAE8', 'FFD2CE', 'FFA8A1', 'FF8077', 'FF5A4F', 'EE4237', 'CC2C22', '9F1E16', '4A1411', '3D100E'],
+          }
+          GREEN = ['EAF6E3', 'D3EDC2', 'A6D279', '89C44E', '6ABE45', '5CB544', '41AA43', '34913A', '14391F', '12301A']
+          acc = os.environ.get('BMO_ACCENT', 'green').strip().lower()
+          if acc in PAL:
+              pairs = list(zip(GREEN, PAL[acc]))
+              for root, dirs, files in os.walk('application'):
+                  if '/build' in root:
+                      continue
+                  for fn in files:
+                      if fn.endswith(('.xml', '.kt')):
+                          fp = os.path.join(root, fn)
+                          tx = open(fp, encoding='utf-8').read()
+                          nx = tx
+                          for ga, gb in pairs:
+                              nx = nx.replace(ga, gb)
+                          if nx != tx:
+                              open(fp, 'w', encoding='utf-8').write(nx)
           os.makedirs('libvlcjni/libvlc', exist_ok=True)
       - run: gradle :application:app:assembleDebug
         env:
