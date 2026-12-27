@@ -139,6 +139,14 @@ index 0000000..75f8b2f
 @@ -0,0 +1 @@
 +<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#F2101218"/><corners android:radius="22dp"/></shape>
 \ No newline at end of file
+diff --git a/application/resources/src/main/res/drawable/ic_bmo_hide.xml b/application/resources/src/main/res/drawable/ic_bmo_hide.xml
+new file mode 100644
+index 0000000..0b94d62
+--- /dev/null
++++ b/application/resources/src/main/res/drawable/ic_bmo_hide.xml
+@@ -0,0 +1 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24" android:tint="?attr/colorControlNormal"><path android:fillColor="#FFFFFFFF" android:pathData="M12,7c2.76,0 5,2.24 5,5 0,0.65 -0.13,1.26 -0.36,1.83l2.92,2.92c1.51,-1.26 2.7,-2.89 3.43,-4.75 -1.73,-4.39 -6,-7.5 -11,-7.5 -1.4,0 -2.74,0.25 -3.98,0.7l2.16,2.16C10.74,7.13 11.35,7 12,7zM2,4.27l2.28,2.28 0.46,0.46C3.08,8.3 1.78,10.02 1,12c1.73,4.39 6,7.5 11,7.5 1.55,0 3.03,-0.3 4.38,-0.84l0.42,0.42L19.73,22 21,20.73 3.27,3 2,4.27zM7.53,9.8l1.55,1.55c-0.05,0.21 -0.08,0.43 -0.08,0.65 0,1.66 1.34,3 3,3 0.22,0 0.44,-0.03 0.65,-0.08l1.55,1.55c-0.67,0.33 -1.41,0.53 -2.2,0.53 -2.76,0 -5,-2.24 -5,-5 0,-0.79 0.2,-1.53 0.53,-2.2zM11.84,9.02l3.15,3.15 0.02,-0.16c0,-1.66 -1.34,-3 -3,-3l-0.17,0.01z"/></vector>
+\ No newline at end of file
 diff --git a/application/resources/src/main/res/drawable/ic_bmo_podcast.xml b/application/resources/src/main/res/drawable/ic_bmo_podcast.xml
 new file mode 100644
 index 0000000..e7e1969
@@ -1008,10 +1016,10 @@ index f8827bd..0fa0308 100644
 \ No newline at end of file
 diff --git a/application/vlc-android/res/values-ar/bmo_strings.xml b/application/vlc-android/res/values-ar/bmo_strings.xml
 new file mode 100644
-index 0000000..8d7de07
+index 0000000..582dd84
 --- /dev/null
 +++ b/application/vlc-android/res/values-ar/bmo_strings.xml
-@@ -0,0 +1,84 @@
+@@ -0,0 +1,88 @@
 +<resources>
 +    <string name="bmo_lyrics">كلمات</string>
 +    <string name="bmo_lyrics_loading">جاري تحميل الكلمات…</string>
@@ -1095,6 +1103,10 @@ index 0000000..8d7de07
 +    <string name="bmo_copy">نسخ</string>
 +    <string name="bmo_widget_btn">ويدجت</string>
 +    <string name="bmo_pin_unsupported">اضغط ضغطة طويلة على الشاشة الرئيسية وافتح Widgets وضيف "BMO now playing"</string>
++    <string name="bmo_hide">إخفاء</string>
++    <string name="bmo_unhide">إظهار</string>
++    <string name="bmo_f_hidden">المخفية</string>
++    <string name="bmo_hidden_btn">المخفية (%1$d)</string>
 +</resources>
 diff --git a/application/vlc-android/res/values/bmo_ids.xml b/application/vlc-android/res/values/bmo_ids.xml
 new file mode 100644
@@ -1107,10 +1119,10 @@ index 0000000..569bd22
 +</resources>
 diff --git a/application/vlc-android/res/values/bmo_strings.xml b/application/vlc-android/res/values/bmo_strings.xml
 new file mode 100644
-index 0000000..b0fe28e
+index 0000000..45e2a6b
 --- /dev/null
 +++ b/application/vlc-android/res/values/bmo_strings.xml
-@@ -0,0 +1,84 @@
+@@ -0,0 +1,88 @@
 +<resources>
 +    <string name="bmo_lyrics">Lyrics</string>
 +    <string name="bmo_lyrics_loading">Loading lyrics…</string>
@@ -1194,6 +1206,10 @@ index 0000000..b0fe28e
 +    <string name="bmo_copy">Copy</string>
 +    <string name="bmo_widget_btn">Widget</string>
 +    <string name="bmo_pin_unsupported">Long-press the home screen and open Widgets to add "BMO now playing"</string>
++    <string name="bmo_hide">Hide</string>
++    <string name="bmo_unhide">Unhide</string>
++    <string name="bmo_f_hidden">Hidden</string>
++    <string name="bmo_hidden_btn">Hidden (%1$d)</string>
 +</resources>
 diff --git a/application/vlc-android/res/values/styles.xml b/application/vlc-android/res/values/styles.xml
 index 5dada5c..f8e559c 100644
@@ -1248,6 +1264,39 @@ index 0000000..c2f9357
 +        android:resizeMode="horizontal"
 +        android:updatePeriodMillis="0"
 +        android:widgetCategory="home_screen" />
+diff --git a/application/vlc-android/src/org/videolan/vlc/BmoHidden.kt b/application/vlc-android/src/org/videolan/vlc/BmoHidden.kt
+new file mode 100644
+index 0000000..d54e90b
+--- /dev/null
++++ b/application/vlc-android/src/org/videolan/vlc/BmoHidden.kt
+@@ -0,0 +1,27 @@
++package org.videolan.vlc
++
++import android.content.Context
++
++/** Videos the user chose to hide from the video lists. */
++object BmoHidden {
++    @Volatile
++    var version = 0
++
++    private fun prefs(ctx: Context) = ctx.getSharedPreferences("bmo_hidden", Context.MODE_PRIVATE)
++
++    fun set(ctx: Context): Set<String> = prefs(ctx).getStringSet("k", emptySet()) ?: emptySet()
++
++    fun isHidden(ctx: Context, uri: String): Boolean = set(ctx).contains(uri)
++
++    fun hide(ctx: Context, uri: String) {
++        val s = HashSet<String>(set(ctx))
++        if (s.add(uri)) prefs(ctx).edit().putStringSet("k", s).apply()
++        version++
++    }
++
++    fun unhide(ctx: Context, uri: String) {
++        val s = HashSet<String>(set(ctx))
++        if (s.remove(uri)) prefs(ctx).edit().putStringSet("k", s).apply()
++        version++
++    }
++}
 diff --git a/application/vlc-android/src/org/videolan/vlc/BmoPlayCounter.kt b/application/vlc-android/src/org/videolan/vlc/BmoPlayCounter.kt
 new file mode 100644
 index 0000000..78d0ce2
@@ -2011,22 +2060,24 @@ index 0000000..6eb6fc6
 +    }
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/dialogs/ContextSheet.kt b/application/vlc-android/src/org/videolan/vlc/gui/dialogs/ContextSheet.kt
-index 373c09f..9482cad 100644
+index 373c09f..435f5db 100644
 --- a/application/vlc-android/src/org/videolan/vlc/gui/dialogs/ContextSheet.kt
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/dialogs/ContextSheet.kt
-@@ -59,6 +59,8 @@ import org.videolan.vlc.util.ContextOption.CTX_FAV_EDIT
+@@ -59,6 +59,9 @@ import org.videolan.vlc.util.ContextOption.CTX_FAV_EDIT
  import org.videolan.vlc.util.ContextOption.CTX_FAV_REMOVE
  import org.videolan.vlc.util.ContextOption.CTX_FIND_METADATA
  import org.videolan.vlc.util.ContextOption.CTX_GO_TO_ALBUM
 +import org.videolan.vlc.util.ContextOption.CTX_MARK_PODCAST
++import org.videolan.vlc.util.ContextOption.CTX_HIDE_VIDEO
 +import org.videolan.vlc.util.ContextOption.CTX_SHARE_CARD
  import org.videolan.vlc.util.ContextOption.CTX_GO_TO_ALBUM_ARTIST
  import org.videolan.vlc.util.ContextOption.CTX_GO_TO_ARTIST
  import org.videolan.vlc.util.ContextOption.CTX_GO_TO_FOLDER
-@@ -193,6 +195,8 @@ class ContextSheet : VLCBottomSheetDialogFragment() {
+@@ -193,6 +196,9 @@ class ContextSheet : VLCBottomSheetDialogFragment() {
              if (flags.contains(CTX_PLAY_NEXT)) add(Simple(CTX_PLAY_NEXT, context.getString(R.string.insert_next), R.drawable.ic_play_next))
              if (flags.contains(CTX_DOWNLOAD_SUBTITLES) && VlcMigrationHelper.isLolliPopOrLater) add(Simple(CTX_DOWNLOAD_SUBTITLES, context.getString(R.string.download_subtitles), R.drawable.ic_download_subtitles))
              if (flags.contains(CTX_INFORMATION)) add(Simple(CTX_INFORMATION, context.getString(R.string.info), R.drawable.ic_information))
++            if (flags.contains(CTX_HIDE_VIDEO)) add(Simple(CTX_HIDE_VIDEO, context.getString(R.string.bmo_hide), R.drawable.ic_bmo_hide))
 +            if (flags.contains(CTX_SHARE_CARD)) add(Simple(CTX_SHARE_CARD, context.getString(R.string.bmo_share_card), R.drawable.ic_share))
 +            if (flags.contains(CTX_MARK_PODCAST)) add(Simple(CTX_MARK_PODCAST, context.getString(R.string.bmo_mark_podcast), R.drawable.ic_bmo_podcast))
              if (flags.contains(CTX_GO_TO_ALBUM)) add(Simple(CTX_GO_TO_ALBUM, context.getString(R.string.go_to_album), R.drawable.ic_album))
@@ -2103,7 +2154,7 @@ index d91b75c..f42a059 100644
  }
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/BmoBackup.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoBackup.kt
 new file mode 100644
-index 0000000..ee581d7
+index 0000000..24e3be2
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoBackup.kt
 @@ -0,0 +1,112 @@
@@ -2122,7 +2173,7 @@ index 0000000..ee581d7
 +
 +/** Saves / restores BMO's own data (play counts, days, Memories settings, lyric offsets...) as a JSON file. */
 +object BmoBackup {
-+    private val files = listOf("bmo_plays", "bmo_days", "bmo_wrapped", "bmo_lyrics", "bmo_player", "bmo_dismissed", "bmo_podcasts")
++    private val files = listOf("bmo_plays", "bmo_days", "bmo_wrapped", "bmo_lyrics", "bmo_player", "bmo_dismissed", "bmo_podcasts", "bmo_hidden")
 +
 +    private fun dump(ctx: Context): String {
 +        val root = JSONObject()
@@ -2221,10 +2272,10 @@ index 0000000..ee581d7
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/BmoContinueRow.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoContinueRow.kt
 new file mode 100644
-index 0000000..2d8c1ab
+index 0000000..a49676c
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoContinueRow.kt
-@@ -0,0 +1,273 @@
+@@ -0,0 +1,283 @@
 +package org.videolan.vlc.gui.video
 +
 +import android.content.res.ColorStateList
@@ -2326,6 +2377,13 @@ index 0000000..2d8c1ab
 +        smart.textSize = 14f
 +        smart.setPadding(dp(12), dp(8), dp(4), dp(6))
 +        smart.setOnClickListener { BmoSmartLists.show(fragment, audio) }
++        val hiddenBtn = TextView(ctx)
++        hiddenBtn.setTextColor(Color.parseColor("#6ABE45"))
++        hiddenBtn.textSize = 14f
++        hiddenBtn.setPadding(dp(12), dp(8), dp(4), dp(6))
++        hiddenBtn.setOnClickListener { BmoSmartLists.show(fragment, false, 3) }
++        hiddenBtn.visibility = View.GONE
++        if (!audio) head.addView(hiddenBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 +        head.addView(smart, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 +        head.addView(stats, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 +        val actions = android.widget.HorizontalScrollView(ctx)
@@ -2370,7 +2428,7 @@ index 0000000..2d8c1ab
 +                        if (audio) all.filter { it.type == MediaWrapper.TYPE_AUDIO && !org.videolan.vlc.BmoPodcasts.isPodcast(ctx, it.uri.toString()) }.take(10)
 +                        else {
 +                            val hidden: Set<String> = ctx.getSharedPreferences("bmo_dismissed", android.content.Context.MODE_PRIVATE).getStringSet("k", emptySet()) ?: emptySet()
-+                            all.filter { it.type == MediaWrapper.TYPE_VIDEO && it.length > 0 && it.displayTime > 0 && it.displayTime < it.length * 0.95 && !hidden.contains(it.uri.toString() + "|" + it.displayTime) }.take(10)
++                            all.filter { it.type == MediaWrapper.TYPE_VIDEO && !org.videolan.vlc.BmoHidden.isHidden(ctx, it.uri.toString()) && it.length > 0 && it.displayTime > 0 && it.displayTime < it.length * 0.95 && !hidden.contains(it.uri.toString() + "|" + it.displayTime) }.take(10)
 +                        }
 +                    } catch (e: Exception) {
 +                        emptyList<MediaWrapper>()
@@ -2385,6 +2443,9 @@ index 0000000..2d8c1ab
 +                        0
 +                    }
 +                }
++                val hiddenCount = org.videolan.vlc.BmoHidden.set(ctx).size
++                hiddenBtn.text = ctx.getString(R.string.bmo_hidden_btn, hiddenCount)
++                hiddenBtn.visibility = if (!audio && hiddenCount > 0) View.VISIBLE else View.GONE
 +                smart.text = if (never > 0) ctx.getString(R.string.bmo_smart) + " (" + never + ")" else ctx.getString(R.string.bmo_smart)
 +                if (items.isEmpty()) {
 +                    box.visibility = View.GONE
@@ -2692,10 +2753,10 @@ index 0000000..ded86ee
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/BmoSmartLists.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoSmartLists.kt
 new file mode 100644
-index 0000000..bd04dbd
+index 0000000..98f76e2
 --- /dev/null
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/video/BmoSmartLists.kt
-@@ -0,0 +1,154 @@
+@@ -0,0 +1,172 @@
 +package org.videolan.vlc.gui.video
 +
 +import android.graphics.Color
@@ -2734,7 +2795,7 @@ index 0000000..bd04dbd
 +        return if (h > 0) String.format(java.util.Locale.US, "%d:%02d:%02d", h, mi, sec) else String.format(java.util.Locale.US, "%d:%02d", mi, sec)
 +    }
 +
-+    fun show(fragment: Fragment, audio: Boolean) {
++    fun show(fragment: Fragment, audio: Boolean, startFilter: Int = 0) {
 +        val act = fragment.activity ?: return
 +        fragment.viewLifecycleOwner.lifecycleScope.launch {
 +            val all: List<MediaWrapper> = withContext(Dispatchers.IO) {
@@ -2756,15 +2817,17 @@ index 0000000..bd04dbd
 +            }
 +            val longMs = if (audio) 6 * 60000L else 30 * 60000L
 +            val shortMs = if (audio) 3 * 60000L else 10 * 60000L
-+            val names = listOf(
-+                act.getString(if (audio) R.string.bmo_f_never_a else R.string.bmo_f_never_v),
-+                act.getString(R.string.bmo_f_long),
-+                act.getString(R.string.bmo_f_short)
-+            )
++            val names = ArrayList<String>()
++            names.add(act.getString(if (audio) R.string.bmo_f_never_a else R.string.bmo_f_never_v))
++            names.add(act.getString(R.string.bmo_f_long))
++            names.add(act.getString(R.string.bmo_f_short))
++            if (!audio) names.add(act.getString(R.string.bmo_f_hidden))
++            fun visible(): List<MediaWrapper> = if (audio) all else all.filter { !org.videolan.vlc.BmoHidden.isHidden(act, it.uri.toString()) }
 +            fun filter(i: Int): List<MediaWrapper> = when (i) {
-+                0 -> all.filter { it.playCount == 0L && BmoPlayCounter.count(act, it.uri.toString()) == 0 }
-+                1 -> all.filter { it.length >= longMs }.sortedByDescending { it.length }
-+                else -> all.filter { it.length in 1L..shortMs }.sortedBy { it.length }
++                0 -> visible().filter { it.playCount == 0L && BmoPlayCounter.count(act, it.uri.toString()) == 0 }
++                1 -> visible().filter { it.length >= longMs }.sortedByDescending { it.length }
++                2 -> visible().filter { it.length in 1L..shortMs }.sortedBy { it.length }
++                else -> all.filter { org.videolan.vlc.BmoHidden.isHidden(act, it.uri.toString()) }
 +            }
 +
 +            val root = LinearLayout(act)
@@ -2795,6 +2858,7 @@ index 0000000..bd04dbd
 +            val dlg = AlertDialog.Builder(act).setView(root).create()
 +            dlg.window?.setBackgroundDrawable(rounded(bg, 24))
 +
++            lateinit var fillRef: (Int) -> Unit
 +            fun fill(i: Int) {
 +                for (k in chipViews.indices) {
 +                    chipViews[k].background = rounded(if (k == i) green else Color.parseColor("#262B3A"), 16)
@@ -2826,6 +2890,20 @@ index 0000000..bd04dbd
 +                    dur.setTextColor(muted)
 +                    dur.setPadding(dp(10), 0, 0, 0)
 +                    row.addView(dur)
++                    if (!audio && i == 3) {
++                        val un = TextView(act)
++                        un.text = act.getString(R.string.bmo_unhide)
++                        un.textSize = 13f
++                        un.setTypeface(null, android.graphics.Typeface.BOLD)
++                        un.setTextColor(green)
++                        un.setPadding(dp(14), dp(6), 0, dp(6))
++                        un.setOnClickListener {
++                            org.videolan.vlc.BmoHidden.unhide(act, mw.uri.toString())
++                            (fragment as? VideoGridFragment)?.bmoRefresh()
++                            fillRef(3)
++                        }
++                        row.addView(un)
++                    }
 +                    row.setOnClickListener {
 +                        dlg.dismiss()
 +                        if (audio) MediaUtils.openList(act, items, idx, false) else VideoPlayerActivity.start(act, mw.uri)
@@ -2833,6 +2911,7 @@ index 0000000..bd04dbd
 +                    listBox.addView(row)
 +                }
 +            }
++            fillRef = { k -> fill(k) }
 +            for (i in names.indices) {
 +                val c = TextView(act)
 +                c.text = names[i]
@@ -2845,7 +2924,7 @@ index 0000000..bd04dbd
 +                chips.addView(c, lp)
 +                chipViews.add(c)
 +            }
-+            fill(0)
++            fill(startFilter.coerceIn(0, names.size - 1))
 +            dlg.show()
 +        }
 +    }
@@ -3389,10 +3468,18 @@ index 0000000..9fe1b8d
 +    }
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/VideoGridFragment.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/VideoGridFragment.kt
-index e6d2b71..45d8846 100644
+index e6d2b71..32e240c 100644
 --- a/application/vlc-android/src/org/videolan/vlc/gui/video/VideoGridFragment.kt
 +++ b/application/vlc-android/src/org/videolan/vlc/gui/video/VideoGridFragment.kt
-@@ -326,6 +326,7 @@ class VideoGridFragment : MediaBrowserFragment<VideosViewModel>(), SwipeRefreshL
+@@ -128,6 +128,7 @@ import org.videolan.vlc.util.ContextOption.CTX_BAN_FOLDER
+ import org.videolan.vlc.util.ContextOption.CTX_DELETE
+ import org.videolan.vlc.util.ContextOption.CTX_DOWNLOAD_SUBTITLES
+ import org.videolan.vlc.util.ContextOption.CTX_FAV_ADD
++import org.videolan.vlc.util.ContextOption.CTX_HIDE_VIDEO
+ import org.videolan.vlc.util.ContextOption.CTX_FAV_REMOVE
+ import org.videolan.vlc.util.ContextOption.CTX_FIND_METADATA
+ import org.videolan.vlc.util.ContextOption.CTX_GO_TO_FOLDER
+@@ -326,6 +327,7 @@ class VideoGridFragment : MediaBrowserFragment<VideosViewModel>(), SwipeRefreshL
          }
          swipeRefreshLayout.setOnRefreshListener(this)
          binding.videoGrid.adapter = videoListAdapter
@@ -3400,6 +3487,34 @@ index e6d2b71..45d8846 100644
          binding.fastScroller.attachToCoordinator(requireActivity().findViewById<View>(R.id.appbar) as AppBarLayout, requireActivity().findViewById<View>(R.id.coordinator) as CoordinatorLayout, requireActivity().findViewById<View>(R.id.fab) as FloatingActionButton)
          binding.fastScroller.setRecyclerView(binding.videoGrid, viewModel.provider)
  
+@@ -610,11 +612,19 @@ class VideoGridFragment : MediaBrowserFragment<VideosViewModel>(), SwipeRefreshL
+         videoListAdapter.notifyItemRangeChanged(0, videoListAdapter.itemCount - 1, UPDATE_SEEN)
+     }
+ 
++    fun bmoRefresh() {
++        viewModel.refresh()
++    }
++
+     override fun onCtxAction(position: Int, option: ContextOption) {
+         if (position >= videoListAdapter.itemCount) return
+         val activity = activity ?: return
+         when (val media = videoListAdapter.getItemByPosition(position)) {
+             is MediaWrapper -> when (option) {
++                CTX_HIDE_VIDEO -> {
++                    org.videolan.vlc.BmoHidden.hide(activity, media.uri.toString())
++                    viewModel.refresh()
++                }
+                 CTX_PLAY_FROM_START -> viewModel.playVideo(activity, media, position, fromStart = true)
+                 CTX_PLAY_AS_AUDIO -> viewModel.playAudio(activity, media)
+                 CTX_PLAY_ALL -> viewModel.playVideo(activity, media, position, forceAll = true)
+@@ -729,6 +739,7 @@ class VideoGridFragment : MediaBrowserFragment<VideosViewModel>(), SwipeRefreshL
+                             if (item.isFavorite) add(CTX_FAV_REMOVE) else add(CTX_FAV_ADD)
+                             if (item.seen > 0) add(CTX_MARK_AS_UNPLAYED) else add(CTX_MARK_AS_PLAYED)
+                             if (item.time != 0L) add(CTX_PLAY_FROM_START)
++                            add(CTX_HIDE_VIDEO)
+                             if (viewModel.groupingType == VideoGroupingType.NAME || viewModel.group != null) {
+                                 if (viewModel.group != null) add(CTX_REMOVE_GROUP) else addAll(CTX_ADD_GROUP, CTX_GROUP_SIMILAR)
+                             }
 diff --git a/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt b/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt
 index 3b197b7..d6aede9 100644
 --- a/application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt
@@ -4302,6 +4417,77 @@ index 0dafe87..39d462d 100644
 +        var restored = false
 +    }
  }
+diff --git a/application/vlc-android/src/org/videolan/vlc/providers/medialibrary/VideosProvider.kt b/application/vlc-android/src/org/videolan/vlc/providers/medialibrary/VideosProvider.kt
+index 88416b6..e3fd72c 100644
+--- a/application/vlc-android/src/org/videolan/vlc/providers/medialibrary/VideosProvider.kt
++++ b/application/vlc-android/src/org/videolan/vlc/providers/medialibrary/VideosProvider.kt
+@@ -38,7 +38,41 @@ class VideosProvider(val folder : Folder?, val group: VideoGroup?, context: Cont
+     override fun canSortByInsertionDate() = group == null
+     override val isVideoPermDependant = true
+ 
+-    override fun getTotalCount() = if (model.filterQuery == null) when {
++    private val bmoCtx = context
++    private var bmoCache: List<MediaWrapper>? = null
++    private var bmoKey = ""
++
++    private fun bmoFiltered(hidden: Set<String>): List<MediaWrapper> {
++        val key = "$sort|$desc|${model.filterQuery}|$onlyFavorites|${org.videolan.vlc.BmoHidden.version}|${hidden.size}"
++        val c = bmoCache
++        if (c != null && key == bmoKey) return c
++        val l = rawAll().filter { !hidden.contains(it.uri.toString()) }
++        bmoCache = l
++        bmoKey = key
++        return l
++    }
++
++    override fun getTotalCount(): Int {
++        val hidden = org.videolan.vlc.BmoHidden.set(bmoCtx)
++        return if (hidden.isEmpty()) rawTotalCount() else bmoFiltered(hidden).size
++    }
++
++    override fun getPage(loadSize: Int, startposition: Int): Array<MediaWrapper> {
++        val hidden = org.videolan.vlc.BmoHidden.set(bmoCtx)
++        if (hidden.isEmpty()) return rawPage(loadSize, startposition)
++        val all = bmoFiltered(hidden)
++        if (startposition >= all.size) return emptyArray()
++        val list = all.subList(startposition, minOf(all.size, startposition + loadSize)).toTypedArray()
++        model.viewModelScope.launch { completeHeaders(list, startposition) }
++        return list
++    }
++
++    override fun getAll(): Array<MediaWrapper> {
++        val hidden = org.videolan.vlc.BmoHidden.set(bmoCtx)
++        return if (hidden.isEmpty()) rawAll() else bmoFiltered(hidden).toTypedArray()
++    }
++
++    private fun rawTotalCount(): Int = if (model.filterQuery == null) when {
+         folder !== null -> folder.mediaCount(Folder.TYPE_FOLDER_VIDEO)
+         group !== null -> group.mediaCount()
+         else -> medialibrary.videoCount
+@@ -48,7 +82,7 @@ class VideosProvider(val folder : Folder?, val group: VideoGroup?, context: Cont
+         else -> medialibrary.getVideoCount(model.filterQuery)
+     }
+ 
+-    override fun getPage(loadSize: Int, startposition: Int): Array<MediaWrapper> {
++    private fun rawPage(loadSize: Int, startposition: Int): Array<MediaWrapper> {
+         val list = if (model.filterQuery == null) when {
+             folder !== null -> folder.media(Folder.TYPE_FOLDER_VIDEO, sort, desc, Settings.includeMissing, onlyFavorites, loadSize, startposition)
+             group !== null -> group.media(sort, desc, Settings.includeMissing, onlyFavorites, loadSize, startposition)
+@@ -62,12 +96,12 @@ class VideosProvider(val folder : Folder?, val group: VideoGroup?, context: Cont
+         return list
+     }
+ 
+-    override fun getAll(): Array<MediaWrapper> = if (model.filterQuery == null) when {
++    private fun rawAll(): Array<MediaWrapper> = if (model.filterQuery == null) when {
+         folder !== null -> folder.getAll(Folder.TYPE_FOLDER_VIDEO, sort, desc, Settings.includeMissing).toTypedArray()
+         group !== null -> group.getAll(sort, desc, Settings.includeMissing, onlyFavorites).toTypedArray()
+         else -> medialibrary.getVideos(sort, desc, Settings.includeMissing, onlyFavorites)
+     } else {
+-        val count = getTotalCount()
++        val count = rawTotalCount()
+         when {
+             folder !== null -> folder.searchTracks(model.filterQuery, Folder.TYPE_FOLDER_VIDEO, sort, desc, Settings.includeMissing, onlyFavorites, count, 0)
+             group !== null -> group.searchTracks(model.filterQuery, sort, desc, Settings.includeMissing, onlyFavorites, count, 0)
 diff --git a/application/vlc-android/src/org/videolan/vlc/util/BmoBindings.kt b/application/vlc-android/src/org/videolan/vlc/util/BmoBindings.kt
 new file mode 100644
 index 0000000..3fa39c6
@@ -4335,17 +4521,18 @@ index 0000000..3fa39c6
 +    v.layoutParams = lp
 +}
 diff --git a/application/vlc-android/src/org/videolan/vlc/util/ContextOption.kt b/application/vlc-android/src/org/videolan/vlc/util/ContextOption.kt
-index 5b7f589..71d302b 100644
+index 5b7f589..6a823e3 100644
 --- a/application/vlc-android/src/org/videolan/vlc/util/ContextOption.kt
 +++ b/application/vlc-android/src/org/videolan/vlc/util/ContextOption.kt
-@@ -62,7 +62,9 @@ enum class ContextOption : Flag {
+@@ -62,7 +62,10 @@ enum class ContextOption : Flag {
      CTX_GO_TO_ALBUM,
      CTX_GO_TO_ARTIST,
      CTX_GO_TO_ALBUM_ARTIST,
 -    CTX_QUICK_PLAY;
 +    CTX_QUICK_PLAY,
 +    CTX_MARK_PODCAST,
-+    CTX_SHARE_CARD;
++    CTX_SHARE_CARD,
++    CTX_HIDE_VIDEO;
  
      override fun toLong() = 1L shl this.ordinal
  
